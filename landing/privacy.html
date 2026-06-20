@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — AI Blocker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px; line-height: 1.7; color: #1a1a1a;
+      background: #fff; max-width: 680px; margin: 0 auto; padding: 60px 24px;
+    }
+    nav {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 48px; font-weight: 600; font-size: 15px;
+    }
+    .nav-icon {
+      width: 28px; height: 28px; background: #111; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 14px; text-decoration: none;
+    }
+    nav a { color: #111; text-decoration: none; }
+    h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.8px; margin-bottom: 8px; }
+    .updated { font-size: 13px; color: #888; margin-bottom: 40px; }
+    h2 { font-size: 18px; font-weight: 700; margin: 36px 0 10px; }
+    p { margin-bottom: 14px; color: #333; }
+    ul { margin: 0 0 14px 20px; color: #333; }
+    ul li { margin-bottom: 6px; }
+    a { color: #111; }
+    footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid #f0f0f0; font-size: 13px; color: #aaa; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <a href="/" class="nav-icon">⊘</a>
+    <a href="/">AI Blocker</a>
+  </nav>
+
+  <h1>Privacy Policy</h1>
+  <p class="updated">Last updated: June 2025</p>
+
+  <p>AI Blocker ("we", "our", or "us") is a Chrome browser extension that blocks AI tools and APIs. This policy explains what data we collect, how we use it, and what we never do.</p>
+
+  <h2>What we collect</h2>
+  <p>We collect the minimum data necessary to operate the service:</p>
+  <ul>
+    <li><strong>Email address</strong> — when you create an account, used only for authentication and account management.</li>
+    <li><strong>Subscription status</strong> — whether your account is on the Free or Pro plan, managed via Stripe.</li>
+    <li><strong>Custom rules and allowlist</strong> — domains you choose to block or allow, stored locally in your browser via <code>chrome.storage.local</code>.</li>
+  </ul>
+
+  <h2>What we never collect</h2>
+  <ul>
+    <li>Your browsing history or the URLs you visit</li>
+    <li>Which requests were blocked or allowed</li>
+    <li>Any content from the pages you visit</li>
+    <li>Device identifiers or IP addresses</li>
+    <li>Any analytics or usage tracking</li>
+  </ul>
+
+  <h2>How blocking works</h2>
+  <p>AI Blocker uses Chrome's built-in <code>declarativeNetRequest</code> API to block requests. This happens entirely within your browser — no request data is ever sent to our servers. We have no visibility into what gets blocked on your device.</p>
+
+  <h2>Accounts and authentication</h2>
+  <p>Account creation is optional. The Free tier works with no account at all. If you create an account to access Pro features, your email and subscription status are stored securely via Supabase. We do not sell, rent, or share your account information with any third party.</p>
+
+  <h2>Payments</h2>
+  <p>Pro subscriptions are processed by Stripe. We never see or store your credit card information. Stripe's privacy policy applies to all payment data: <a href="https://stripe.com/privacy" target="_blank">stripe.com/privacy</a>.</p>
+
+  <h2>Data storage</h2>
+  <p>Your custom block rules and allowlist are stored locally on your device using Chrome's storage API. Your account data (email, subscription status) is stored in our Supabase database hosted in the United States.</p>
+
+  <h2>Data retention</h2>
+  <p>We retain your account data for as long as your account is active. You can request deletion of your account and all associated data at any time by emailing us.</p>
+
+  <h2>Children's privacy</h2>
+  <p>AI Blocker is not directed at children under 13. We do not knowingly collect personal information from children under 13.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>If we make material changes to this policy, we will update the "Last updated" date at the top. Continued use of AI Blocker after changes constitutes acceptance of the updated policy.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about this policy? Email us at <a href="mailto:support@yourdomain.com">support@yourdomain.com</a></p>
+
+  <footer>
+    © 2025 AI Blocker · <a href="/">Home</a>
+  </footer>
+
+</body>
+</html>

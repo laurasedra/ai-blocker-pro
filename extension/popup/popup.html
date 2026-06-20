@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Blocker</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 340px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      background: #fff;
+      color: #1a1a1a;
+    }
+
+    /* ── Layout views ── */
+    .view { display: none; flex-direction: column; }
+    .view.active { display: flex; }
+
+    /* ── Header ── */
+    .header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-bottom: 1px solid #f0f0f0;
+    }
+    .logo { display: flex; align-items: center; gap: 8px; }
+    .logo-icon {
+      width: 26px; height: 26px; background: #111; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 13px;
+    }
+    .logo-text { font-weight: 600; font-size: 14px; letter-spacing: -0.3px; }
+
+    /* ── Toggle ── */
+    .toggle { position: relative; width: 38px; height: 20px; }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0; background: #ddd;
+      border-radius: 20px; cursor: pointer; transition: background 0.2s;
+    }
+    .slider::before {
+      content: ""; position: absolute; height: 14px; width: 14px;
+      left: 3px; top: 3px; background: #fff; border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    input:checked + .slider { background: #111; }
+    input:checked + .slider::before { transform: translateX(18px); }
+
+    /* ── Status bar ── */
+    .status-bar {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 16px; background: #f8f8f8; border-bottom: 1px solid #f0f0f0;
+      font-size: 12px; color: #666;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; flex-shrink: 0; }
+    .dot.off { background: #d1d5db; }
+
+    /* ── Sections ── */
+    .section { padding: 12px 16px; border-bottom: 1px solid #f0f0f0; }
+    .section:last-child { border-bottom: none; }
+    .section-title {
+      font-size: 10px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.07em; color: #aaa; margin-bottom: 8px;
+    }
+
+    /* ── Input row ── */
+    .input-row { display: flex; gap: 6px; }
+    .input-row input {
+      flex: 1; height: 30px; border: 1px solid #e5e5e5; border-radius: 6px;
+      padding: 0 10px; font-size: 12px; outline: none; background: #fafafa;
+    }
+    .input-row input:focus { border-color: #aaa; background: #fff; }
+    .input-row input::placeholder { color: #ccc; }
+
+    /* ── Buttons ── */
+    .btn {
+      height: 30px; padding: 0 12px; border: 1px solid #e5e5e5; border-radius: 6px;
+      font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn-dark { background: #111; color: #fff; border-color: #111; }
+    .btn-dark:hover { background: #333; }
+    .btn-green { background: #15803d; color: #fff; border-color: #15803d; }
+    .btn-green:hover { background: #166534; }
+    .btn-outline { background: #fff; color: #333; }
+    .btn-outline:hover { background: #f5f5f5; }
+    .btn-full { width: 100%; height: 34px; font-size: 13px; display: block; margin-top: 8px; }
+    .btn-ghost {
+      background: none; border: none; font-size: 11px; color: #aaa;
+      cursor: pointer; padding: 0; text-decoration: underline;
+    }
+    .btn-ghost:hover { color: #666; }
+
+    /* ── Tags ── */
+    .tag-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #f3f4f6; border-radius: 4px; padding: 3px 8px;
+      font-size: 11px; color: #333;
+    }
+    .tag.allow { background: #f0fdf4; color: #15803d; }
+    .tag-x {
+      background: none; border: none; cursor: pointer;
+      color: #aaa; font-size: 13px; line-height: 1; padding: 0;
+    }
+    .tag-x:hover { color: #555; }
+    .empty-hint { font-size: 11px; color: #ccc; font-style: italic; }
+
+    /* ── Pro lock ── */
+    .pro-lock {
+      display: flex; align-items: center; gap: 6px;
+      padding: 10px 16px; background: #fafafa; border-bottom: 1px solid #f0f0f0;
+    }
+    .pro-badge {
+      font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      background: #111; color: #fff; letter-spacing: 0.05em;
+    }
+    .pro-lock-text { font-size: 12px; color: #666; flex: 1; }
+
+    /* ── Auth form ── */
+    .auth-form { padding: 16px; }
+    .auth-form h2 { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+    .form-field { margin-bottom: 10px; }
+    .form-field label { display: block; font-size: 11px; color: #888; margin-bottom: 4px; font-weight: 500; }
+    .form-field input {
+      width: 100%; height: 32px; border: 1px solid #e5e5e5; border-radius: 6px;
+      padding: 0 10px; font-size: 13px; outline: none;
+    }
+    .form-field input:focus { border-color: #aaa; }
+    .form-error { font-size: 12px; color: #dc2626; margin-top: 6px; min-height: 16px; }
+    .auth-switch { font-size: 12px; color: #888; text-align: center; margin-top: 10px; }
+    .auth-switch button {
+      background: none; border: none; color: #111; font-weight: 500;
+      cursor: pointer; font-size: 12px; text-decoration: underline; padding: 0;
+    }
+
+    /* ── Account section ── */
+    .account-row {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1px solid #f0f0f0;
+    }
+    .account-email { font-size: 12px; color: #666; }
+    .tier-pill {
+      font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      letter-spacing: 0.05em;
+    }
+    .tier-free { background: #f3f4f6; color: #666; }
+    .tier-pro { background: #111; color: #fff; }
+
+    /* ── Upgrade banner ── */
+    .upgrade-banner {
+      margin: 12px 16px; padding: 12px 14px; background: #f8f8ff;
+      border: 1px solid #e0e0ff; border-radius: 8px;
+    }
+    .upgrade-banner h3 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .upgrade-banner p { font-size: 11px; color: #555; line-height: 1.4; }
+
+    /* ── Footer ── */
+    .footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 16px;
+    }
+    .footer-note { font-size: 11px; color: #ccc; }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 14px; height: 14px; border: 2px solid #ddd;
+      border-top-color: #333; border-radius: 50%;
+      animation: spin 0.6s linear infinite; display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-row { display: flex; align-items: center; justify-content: center; padding: 20px; gap: 8px; color: #aaa; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Main view (logged in) ── -->
+  <div id="view-main" class="view">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">⊘</div>
+        <span class="logo-text">AI Blocker</span>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="main-toggle" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="status-bar">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text">Blocking AI requests</span>
+    </div>
+
+    <div class="account-row">
+      <span class="account-email" id="account-email">—</span>
+      <span class="tier-pill" id="tier-pill">free</span>
+    </div>
+
+    <!-- Pro features -->
+    <div id="pro-features">
+      <div class="section">
+        <div class="section-title">Block custom domain</div>
+        <div class="input-row">
+          <input type="text" id="custom-input" placeholder="e.g. api.someai.com" />
+          <button class="btn btn-dark" id="add-custom-btn">Block</button>
+        </div>
+        <div class="tag-list" id="custom-list"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Allowlist (never block)</div>
+        <div class="input-row">
+          <input type="text" id="allow-input" placeholder="e.g. mysite.com" />
+          <button class="btn btn-green" id="add-allow-btn">Allow</button>
+        </div>
+        <div class="tag-list" id="allow-list"></div>
+      </div>
+    </div>
+
+    <!-- Upgrade banner (shown to free users) -->
+    <div id="upgrade-banner" class="upgrade-banner" style="display:none;">
+      <h3>Upgrade to Pro — $4/mo</h3>
+      <p>Custom block rules, allowlist, and auto-updated blocklist.</p>
+      <button class="btn btn-dark btn-full" id="upgrade-btn">Upgrade to Pro →</button>
+    </div>
+
+    <div class="footer">
+      <span class="footer-note">20 endpoints blocked by default</span>
+      <button class="btn-ghost" id="signout-btn">Sign out</button>
+    </div>
+  </div>
+
+  <!-- ── Auth view ── -->
+  <div id="view-auth" class="view">
+    <div class="header">
+      <div class="logo">
+        <div class="logo-icon">⊘</div>
+        <span class="logo-text">AI Blocker</span>
+      </div>
+    </div>
+
+    <div class="auth-form">
+      <h2 id="auth-title">Sign in</h2>
+
+      <div class="form-field">
+        <label>Email</label>
+        <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email" />
+      </div>
+      <div class="form-field">
+        <label>Password</label>
+        <input type="password" id="auth-password" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+
+      <div class="form-error" id="auth-error"></div>
+
+      <button class="btn btn-dark btn-full" id="auth-submit-btn">Sign in</button>
+
+      <div class="auth-switch">
+        <span id="auth-switch-text">Don't have an account?</span>
+        <button id="auth-switch-btn">Sign up</button>
+      </div>
+    </div>
+
+    <div class="footer" style="border-top: 1px solid #f0f0f0;">
+      <span class="footer-note">Free forever · No credit card needed</span>
+    </div>
+  </div>
+
+  <!-- ── Loading view ── -->
+  <div id="view-loading" class="view">
+    <div class="loading-row">
+      <span class="spinner"></span>
+      <span>Loading…</span>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

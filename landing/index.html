@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Blocker — Block AI tools across the web</title>
+  <meta name="description" content="A Chrome extension that blocks AI APIs and tools across every website. Free forever, Pro for power users." />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #111;
+      --white: #fff;
+      --gray-50: #fafafa;
+      --gray-100: #f4f4f5;
+      --gray-200: #e4e4e7;
+      --gray-500: #71717a;
+      --gray-700: #3f3f46;
+      --green: #16a34a;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px; line-height: 1.6; color: var(--black);
+      background: var(--white);
+    }
+
+    /* ── Nav ── */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 5%; border-bottom: 1px solid var(--gray-200);
+      position: sticky; top: 0; background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(8px); z-index: 100;
+    }
+    .nav-logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+    .nav-icon {
+      width: 32px; height: 32px; background: var(--black); border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; }
+    .nav-links a { color: var(--gray-500); text-decoration: none; font-size: 14px; }
+    .nav-links a:hover { color: var(--black); }
+    .btn-nav {
+      height: 36px; padding: 0 16px; background: var(--black); color: #fff;
+      border: none; border-radius: 8px; font-size: 14px; font-weight: 500;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn-nav:hover { background: #333; }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center; padding: 90px 5% 70px; max-width: 760px; margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-block; background: var(--gray-100); border-radius: 999px;
+      padding: 4px 14px; font-size: 13px; color: var(--gray-700); margin-bottom: 24px;
+    }
+    h1 {
+      font-size: clamp(36px, 6vw, 58px); font-weight: 800; line-height: 1.1;
+      letter-spacing: -1.5px; margin-bottom: 20px;
+    }
+    .hero p {
+      font-size: 18px; color: var(--gray-500); max-width: 520px;
+      margin: 0 auto 36px; line-height: 1.5;
+    }
+    .hero-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      height: 48px; padding: 0 24px; background: var(--black); color: #fff;
+      border: none; border-radius: 10px; font-size: 15px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-primary:hover { background: #333; }
+    .btn-secondary {
+      height: 48px; padding: 0 24px; background: var(--white); color: var(--black);
+      border: 1px solid var(--gray-200); border-radius: 10px; font-size: 15px; font-weight: 500;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
+    }
+    .btn-secondary:hover { background: var(--gray-50); }
+
+    /* ── Extension preview ── */
+    .preview {
+      max-width: 340px; margin: 60px auto; border: 1px solid var(--gray-200);
+      border-radius: 14px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+    }
+    .preview-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--gray-200);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .preview-logo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; }
+    .preview-logo-icon { width: 24px; height: 24px; background: #111; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 12px; }
+    .preview-toggle { width: 36px; height: 20px; background: #111; border-radius: 10px; position: relative; }
+    .preview-toggle::after { content: ""; position: absolute; width: 14px; height: 14px; background: #fff; border-radius: 50%; right: 3px; top: 3px; }
+    .preview-status { padding: 9px 18px; background: var(--gray-50); font-size: 12px; color: #555; display: flex; gap: 6px; align-items: center; border-bottom: 1px solid var(--gray-200); }
+    .preview-dot { width: 7px; height: 7px; border-radius: 50%; background: #22c55e; }
+    .preview-row { padding: 12px 18px; border-bottom: 1px solid var(--gray-200); display: flex; align-items: center; justify-content: space-between; }
+    .preview-label { font-size: 12px; color: #888; }
+    .preview-pill { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #111; color: #fff; }
+
+    /* ── Section wrapper ── */
+    .section { padding: 80px 5%; }
+    .section-center { text-align: center; max-width: 600px; margin: 0 auto; }
+    h2 { font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -0.8px; margin-bottom: 16px; }
+    .section-sub { font-size: 16px; color: var(--gray-500); line-height: 1.5; }
+
+    /* ── Features grid ── */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px; max-width: 900px; margin: 48px auto 0;
+    }
+    .feature-card {
+      padding: 24px; border: 1px solid var(--gray-200); border-radius: 12px;
+    }
+    .feature-icon { font-size: 24px; margin-bottom: 12px; }
+    .feature-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+    .feature-card p { font-size: 14px; color: var(--gray-500); line-height: 1.5; }
+
+    /* ── Pricing ── */
+    #pricing { background: var(--gray-50); }
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px; max-width: 620px; margin: 48px auto 0;
+    }
+    .pricing-card {
+      background: var(--white); border: 1px solid var(--gray-200);
+      border-radius: 14px; padding: 28px; position: relative;
+    }
+    .pricing-card.featured { border-color: var(--black); box-shadow: 0 0 0 1px var(--black); }
+    .pricing-name { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gray-500); margin-bottom: 12px; }
+    .pricing-price { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin-bottom: 4px; }
+    .pricing-price span { font-size: 16px; font-weight: 400; color: var(--gray-500); }
+    .pricing-desc { font-size: 13px; color: var(--gray-500); margin-bottom: 20px; }
+    .pricing-features { list-style: none; margin-bottom: 24px; }
+    .pricing-features li { font-size: 14px; padding: 5px 0; display: flex; gap: 8px; align-items: flex-start; }
+    .pricing-features li::before { content: "✓"; color: var(--green); font-weight: 700; flex-shrink: 0; }
+    .btn-pricing {
+      display: block; width: 100%; height: 42px; border-radius: 8px;
+      font-size: 14px; font-weight: 600; cursor: pointer; text-align: center;
+      line-height: 42px; text-decoration: none;
+    }
+    .btn-pricing-outline { border: 1px solid var(--gray-200); background: var(--white); color: var(--black); }
+    .btn-pricing-outline:hover { background: var(--gray-50); }
+    .btn-pricing-dark { background: var(--black); color: var(--white); border: none; }
+    .btn-pricing-dark:hover { background: #333; }
+
+    /* ── What gets blocked ── */
+    .blocked-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px; max-width: 680px; margin: 36px auto 0;
+    }
+    .blocked-pill {
+      background: var(--gray-100); border-radius: 8px; padding: 10px 14px;
+      font-size: 13px; font-family: ui-monospace, monospace; color: var(--gray-700);
+      text-align: center;
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--gray-200); padding: 28px 5%;
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    footer p { font-size: 13px; color: var(--gray-500); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { font-size: 13px; color: var(--gray-500); text-decoration: none; }
+    .footer-links a:hover { color: var(--black); }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-logo">
+      <div class="nav-icon">⊘</div>
+      AI Blocker
+    </div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="https://chrome.google.com/webstore" target="_blank" class="btn-nav">Add to Chrome →</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-badge">🚫 Block AI everywhere</div>
+    <h1>Take back control of your browser</h1>
+    <p>AI Blocker stops AI APIs and tools from running on any website — silently, automatically, with no setup.</p>
+    <div class="hero-buttons">
+      <a href="https://chrome.google.com/webstore" class="btn-primary">Add to Chrome — it's free →</a>
+      <a href="#features" class="btn-secondary">See what it blocks</a>
+    </div>
+
+    <!-- Extension preview mockup -->
+    <div class="preview">
+      <div class="preview-header">
+        <div class="preview-logo">
+          <div class="preview-logo-icon">⊘</div>
+          AI Blocker
+        </div>
+        <div class="preview-toggle"></div>
+      </div>
+      <div class="preview-status">
+        <div class="preview-dot"></div>
+        Blocking AI requests
+      </div>
+      <div class="preview-row">
+        <span class="preview-label">you@example.com</span>
+        <span class="preview-pill">PRO</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- What gets blocked -->
+  <section class="section" id="features">
+    <div class="section-center">
+      <h2>20+ AI endpoints blocked out of the box</h2>
+      <p class="section-sub">Every major AI API and chat interface, blocked the moment you install it.</p>
+    </div>
+    <div class="blocked-grid">
+      <div class="blocked-pill">api.openai.com</div>
+      <div class="blocked-pill">claude.ai</div>
+      <div class="blocked-pill">gemini.google.com</div>
+      <div class="blocked-pill">perplexity.ai</div>
+      <div class="blocked-pill">api.cohere.com</div>
+      <div class="blocked-pill">api.mistral.ai</div>
+      <div class="blocked-pill">api.groq.com</div>
+      <div class="blocked-pill">character.ai</div>
+      <div class="blocked-pill">poe.com</div>
+      <div class="blocked-pill">copilot.microsoft.com</div>
+      <div class="blocked-pill">api.replicate.com</div>
+      <div class="blocked-pill">huggingface.co/api</div>
+    </div>
+
+    <!-- Feature cards -->
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>Instant, no-config</h3>
+        <p>Works the moment you install it. No sign-in required for the free tier.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎛️</div>
+        <h3>Custom rules (Pro)</h3>
+        <p>Block any domain you want. Allowlist domains that should always be allowed through.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h3>Auto-updated list (Pro)</h3>
+        <p>New AI services are added to the blocklist automatically so you never fall behind.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Privacy first</h3>
+        <p>No tracking, no analytics, no data collection. Just blocking.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="section" id="pricing">
+    <div class="section-center">
+      <h2>Simple pricing</h2>
+      <p class="section-sub">Free forever for the basics. Pro for power users who want full control.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="pricing-card">
+        <div class="pricing-name">Free</div>
+        <div class="pricing-price">$0</div>
+        <div class="pricing-desc">Forever, no credit card</div>
+        <ul class="pricing-features">
+          <li>20 AI endpoints blocked</li>
+          <li>On/off toggle</li>
+          <li>Works immediately on install</li>
+        </ul>
+        <a href="https://chrome.google.com/webstore" class="btn-pricing btn-pricing-outline">Install free →</a>
+      </div>
+      <div class="pricing-card featured">
+        <div class="pricing-name">Pro</div>
+        <div class="pricing-price">$4<span>/mo</span></div>
+        <div class="pricing-desc">Cancel any time</div>
+        <ul class="pricing-features">
+          <li>Everything in Free</li>
+          <li>Custom block rules</li>
+          <li>Allowlist domains</li>
+          <li>Auto-updated blocklist</li>
+          <li>Sync across devices</li>
+        </ul>
+        <a href="https://chrome.google.com/webstore" class="btn-pricing btn-pricing-dark">Get Pro →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 AI Blocker. Made with ☕</p>
+    <div class="footer-links">
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:support@yourdomain.com">Support</a>
+    </div>
+  </footer>
+
+</body>
+</html>
