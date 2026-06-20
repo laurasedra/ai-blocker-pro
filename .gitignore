@@ -2,3 +2,4 @@
 *.zip
 extension copy/
 node_modules/
+supabase/.temp/

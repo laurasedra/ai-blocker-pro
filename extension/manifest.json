@@ -5,10 +5,11 @@
   "description": "Block AI tools and APIs across the web. Free forever, Pro for power users.",
   "permissions": [
     "declarativeNetRequest",
-    "storage"
+    "storage",
+    "webNavigation"
   ],
   "host_permissions": [
-    "<all_urls>"
+    "*://www.google.com/*"
   ],
   "background": {
     "service_worker": "background.js"

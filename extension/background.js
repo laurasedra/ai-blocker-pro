@@ -207,7 +207,7 @@ async function syncDynamicRules() {
         action: { type: "block" },
         condition: {
           urlFilter: `||${domain}^`,
-          resourceTypes: ["xmlhttprequest", "fetch", "main_frame", "sub_frame"],
+          resourceTypes: ["xmlhttprequest", "main_frame", "sub_frame"],
         },
       });
     }
@@ -220,7 +220,7 @@ async function syncDynamicRules() {
         action: { type: "allow" },
         condition: {
           urlFilter: `||${domain}^`,
-          resourceTypes: ["xmlhttprequest", "fetch", "main_frame", "sub_frame"],
+          resourceTypes: ["xmlhttprequest", "main_frame", "sub_frame"],
         },
       });
     }
@@ -274,3 +274,36 @@ async function removeAllowlist(domain) {
   await syncDynamicRules();
   return { ok: true, allowlist: updated };
 }
+
+// ─── AI Mode redirect ────────────────────────────────────────────────────────
+// Google's "AI Mode" (udm=50) loads via in-page history navigation, which the
+// declarativeNetRequest main_frame redirect can't intercept (no network request
+// fires). webNavigation sees these history updates at the browser level, so we
+// catch them here and force the search back to plain Web results (udm=14).
+
+const AI_MODE_UDM = "50";
+const WEB_UDM = "14";
+
+async function redirectAiMode(details) {
+  if (details.frameId !== 0) return; // top-level frame only
+
+  let url;
+  try { url = new URL(details.url); } catch { return; }
+  if (url.hostname !== "www.google.com") return;
+  if (url.pathname !== "/search") return;
+  if (url.searchParams.get("udm") !== AI_MODE_UDM) return;
+
+  // Respect the on/off toggle so "pause" pauses this too.
+  const { enabled } = await chrome.storage.local.get("enabled");
+  if (enabled === false) return;
+
+  url.searchParams.set("udm", WEB_UDM);
+  chrome.tabs.update(details.tabId, { url: url.toString() });
+}
+
+const AI_MODE_FILTER = { url: [{ hostEquals: "www.google.com", pathEquals: "/search" }] };
+
+// onBeforeNavigate catches full navigations; onHistoryStateUpdated catches the
+// in-page tab click (pushState) that was slipping through before.
+chrome.webNavigation.onBeforeNavigate.addListener(redirectAiMode, AI_MODE_FILTER);
+chrome.webNavigation.onHistoryStateUpdated.addListener(redirectAiMode, AI_MODE_FILTER);
