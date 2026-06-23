@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to Pro — AI Blocker</title>
+  <style>
+    :root { --bg:#0d0d0f; --card:#16161a; --border:#2a2a30; --text:#f2f2f3; --muted:#9a9aa2; --accent:#4f8cff; --ok:#43c66b; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:36px 30px; width:100%; max-width:420px; text-align:center; }
+    .badge { width:66px; height:66px; border-radius:50%; background:rgba(79,140,255,.12); display:flex; align-items:center; justify-content:center; margin:0 auto 18px; }
+    .badge svg { width:34px; height:34px; stroke:var(--accent); }
+    h1 { font-size:23px; margin-bottom:8px; }
+    p.sub { color:var(--muted); font-size:14px; line-height:1.55; margin-bottom:24px; }
+    .next { background:#0d0d0f; border:1px solid var(--border); border-radius:10px; padding:16px; font-size:13px; color:var(--muted); line-height:1.55; margin-bottom:24px; text-align:left; }
+    .next b { color:var(--text); }
+    ul { list-style:none; text-align:left; margin-bottom:26px; }
+    li { font-size:13.5px; color:var(--muted); padding:5px 0 5px 22px; position:relative; line-height:1.45; }
+    li::before { content:"✓"; position:absolute; left:0; color:var(--ok); font-weight:700; }
+    a.btn { display:block; text-decoration:none; background:var(--accent); color:#fff; border-radius:9px; padding:12px; font-size:14px; font-weight:600; }
+    a.home { display:inline-block; margin-top:18px; color:var(--accent); text-decoration:none; font-size:14px; }
+    .sid { margin-top:18px; font-size:11px; color:#5a5a62; word-break:break-all; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8h6.1l-4.9 3.6 1.9 5.8-4.9-3.6-4.9 3.6 1.9-5.8L3 8.8h6.1z"/></svg>
+    </div>
+    <h1>Welcome to Pro!</h1>
+    <p class="sub">Your payment went through and your AI Blocker Pro subscription is now active. Thank you for supporting the project.</p>
+
+    <div class="next">
+      <b>Activate Pro in your browser:</b> open the AI Blocker extension and make sure you're signed in with the same account. Your Pro features will be unlocked. If they don't appear right away, sign out and back in to refresh.
+    </div>
+
+    <ul>
+      <li>Block any custom domain you want</li>
+      <li>Allowlist domains that should never be blocked</li>
+      <li>Auto-updated blocklist as new AI services launch</li>
+      <li>Sync settings across devices</li>
+    </ul>
+
+    <a class="btn" href="/">Done</a>
+    <a class="home" href="mailto:laurasedra9@gmail.com">Need help? Contact support</a>
+  </div>
+
+  <script>
+    // Surface the Stripe session id for support/debugging if present
+    const params = new URLSearchParams(window.location.search);
+    const sid = params.get("session_id");
+    if (sid) {
+      const el = document.createElement("div");
+      el.className = "sid";
+      el.textContent = "Order ref: " + sid;
+      document.querySelector(".card").appendChild(el);
+    }
+  </script>
+</body>
+</html>

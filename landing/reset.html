@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reset Password — AI Blocker</title>
+  <style>
+    :root { --bg:#0d0d0f; --card:#16161a; --border:#2a2a30; --text:#f2f2f3; --muted:#9a9aa2; --accent:#4f8cff; --error:#ff5c5c; --ok:#43c66b; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:32px; width:100%; max-width:380px; }
+    h1 { font-size:20px; margin-bottom:6px; }
+    p.sub { color:var(--muted); font-size:14px; margin-bottom:22px; line-height:1.5; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; }
+    input { width:100%; background:#0d0d0f; border:1px solid var(--border); border-radius:8px; padding:11px 13px; color:var(--text); font-size:15px; margin-bottom:16px; }
+    input:focus { outline:none; border-color:var(--accent); }
+    button { width:100%; background:var(--accent); color:#fff; border:none; border-radius:8px; padding:12px; font-size:15px; font-weight:600; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:not-allowed; }
+    .msg { font-size:13px; margin-top:14px; line-height:1.5; display:none; }
+    .msg.error { color:var(--error); display:block; }
+    .msg.ok { color:var(--ok); display:block; }
+    a.back { display:inline-block; margin-top:18px; color:var(--accent); text-decoration:none; font-size:14px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Set a new password</h1>
+    <p class="sub">Choose a new password for your AI Blocker account.</p>
+    <div id="form-area">
+      <label for="pw">New password</label>
+      <input id="pw" type="password" autocomplete="new-password" placeholder="At least 6 characters" />
+      <label for="pw2">Confirm password</label>
+      <input id="pw2" type="password" autocomplete="new-password" placeholder="Re-enter password" />
+      <button id="submit">Update password</button>
+    </div>
+    <div id="msg" class="msg"></div>
+    <a class="back" href="/">&larr; Back to AI Blocker</a>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://vxngjzuqvxwvnbokcpvh.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4bmdqenVxdnh3dm5ib2tjcHZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzNzUwNjksImV4cCI6MjA5Njk1MTA2OX0.uSbTFI2-YP_dnaxu5KIb6sD1R0J_LqucgbNFcvRJ7AM";
+
+    const msg = document.getElementById("msg");
+    const formArea = document.getElementById("form-area");
+    const btn = document.getElementById("submit");
+
+    function show(text, kind) { msg.textContent = text; msg.className = "msg " + kind; }
+
+    // Supabase puts the recovery token in the URL hash: #access_token=...&type=recovery
+    const hash = new URLSearchParams(window.location.hash.slice(1));
+    const accessToken = hash.get("access_token");
+    const type = hash.get("type");
+    const errDesc = hash.get("error_description");
+
+    if (errDesc) {
+      formArea.style.display = "none";
+      show(decodeURIComponent(errDesc) + " — the link may have expired. Request a new reset email.", "error");
+    } else if (!accessToken || type !== "recovery") {
+      formArea.style.display = "none";
+      show("This page must be opened from a password reset email link.", "error");
+    }
+
+    btn.addEventListener("click", async () => {
+      const pw = document.getElementById("pw").value;
+      const pw2 = document.getElementById("pw2").value;
+      if (pw.length < 6) return show("Password must be at least 6 characters.", "error");
+      if (pw !== pw2) return show("Passwords do not match.", "error");
+
+      btn.disabled = true;
+      show("Updating\u2026", "ok");
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": "Bearer " + accessToken
+          },
+          body: JSON.stringify({ password: pw })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          formArea.style.display = "none";
+          show("Password updated. You can now sign in from the AI Blocker extension.", "ok");
+        } else {
+          btn.disabled = false;
+          show((data && (data.msg || data.error_description || data.message)) || "Could not update password. The link may have expired.", "error");
+        }
+      } catch (e) {
+        btn.disabled = false;
+        show("Network error. Please try again.", "error");
+      }
+    });
+  </script>
+</body>
+</html>
