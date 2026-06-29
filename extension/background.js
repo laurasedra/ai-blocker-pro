@@ -1,7 +1,41 @@
+self.addEventListener("error", (e) => {
+  console.error("[BGW error]", e.message, e.filename, e.lineno, e.colno);
+});
+self.addEventListener("unhandledrejection", (e) => {
+  console.error("[BGW rejection]", e.reason && (e.reason.stack || e.reason.message || e.reason));
+});
+console.log("[BGW] top of file reached");
+
+
 // background.js — AI Blocker Pro service worker
-importScripts("config.js");
+
+console.log("WORKER ALIVE", Date.now());
+
+const CONFIG = {
+  SUPABASE_URL: "https://vxngjzuqvxwvnbokcpvh.supabase.co",
+  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4bmdqenVxdnh3dm5ib2tjcHZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzNzUwNjksImV4cCI6MjA5Njk1MTA2OX0.uSbTFI2-YP_dnaxu5KIb6sD1R0J_LqucgbNFcvRJ7AM",
+  SITE_URL: "https://aiblocker.netlify.app",
+};
 
 const RULESET_ID = "ruleset_ai";
+
+// ─── Force-enable ruleset (Safari silently drops static rulesets) ─────────────
+async function ensureRuleset() {
+  try {
+    const enabled = await chrome.declarativeNetRequest.getEnabledRulesets();
+    if (!enabled.includes(RULESET_ID)) {
+      await chrome.declarativeNetRequest.updateEnabledRulesets({
+        enableRulesetIds: [RULESET_ID],
+      });
+      console.log("[AI Blocker] ruleset force-enabled");
+    }
+  } catch (e) {
+    console.error("[AI Blocker] ensureRuleset failed:", e);
+  }
+}
+
+chrome.runtime.onStartup.addListener(ensureRuleset);
+// ensureRuleset(); // run immediately on worker load
 
 // ─── Init ────────────────────────────────────────────────────────────────────
 
@@ -17,6 +51,7 @@ chrome.runtime.onInstalled.addListener(async () => {
       tier: "free",
     });
   }
+  await ensureRuleset();
 });
 
 // ─── Message Router ──────────────────────────────────────────────────────────
@@ -301,9 +336,22 @@ async function redirectAiMode(details) {
   chrome.tabs.update(details.tabId, { url: url.toString() });
 }
 
-const AI_MODE_FILTER = { url: [{ hostEquals: "www.google.com", pathEquals: "/search" }] };
+const AI_MODE_FILTER = { url: [{ pathPrefix: "/search" }] };
 
 // onBeforeNavigate catches full navigations; onHistoryStateUpdated catches the
 // in-page tab click (pushState) that was slipping through before.
-chrome.webNavigation.onBeforeNavigate.addListener(redirectAiMode, AI_MODE_FILTER);
-chrome.webNavigation.onHistoryStateUpdated.addListener(redirectAiMode, AI_MODE_FILTER);
+
+function registerWebNavigation() {
+  if (!globalThis.chrome || !chrome.webNavigation) {
+    console.warn("[AI Blocker] chrome.webNavigation unavailable; AI Mode redirect disabled");
+    return;
+  }
+  if (registerWebNavigation._done) return;
+  registerWebNavigation._done = true;
+  chrome.webNavigation.onBeforeNavigate.addListener(redirectAiMode, AI_MODE_FILTER);
+  chrome.webNavigation.onHistoryStateUpdated.addListener(redirectAiMode, AI_MODE_FILTER);
+  console.log("[AI Blocker] webNavigation listeners registered");
+}
+setTimeout(registerWebNavigation, 0);
+chrome.runtime.onStartup.addListener(registerWebNavigation);
+chrome.runtime.onInstalled.addListener(registerWebNavigation);
