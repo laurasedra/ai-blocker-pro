@@ -289,9 +289,24 @@
       }
     },
     "condition": {
-      "urlFilter": "||google.com/search",
+      "regexFilter": "^https?://(www\\.)?google\\.com/search\\?(?!.*[?&]udm=14)",
       "resourceTypes": [
         "main_frame"
+      ]
+    }
+  },
+  {
+    "id": 22,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||chatgpt.com^",
+      "resourceTypes": [
+        "xmlhttprequest",
+        "main_frame",
+        "sub_frame"
       ]
     }
   }

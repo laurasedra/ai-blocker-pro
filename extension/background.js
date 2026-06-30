@@ -319,16 +319,24 @@ async function removeAllowlist(domain) {
 const AI_MODE_UDM = "50";
 const WEB_UDM = "14";
 
-async function redirectAiMode(details) {
+async function redirectGoogleAI(details) {
   if (details.frameId !== 0) return; // top-level frame only
 
   let url;
   try { url = new URL(details.url); } catch { return; }
   if (url.hostname !== "www.google.com") return;
   if (url.pathname !== "/search") return;
-  if (url.searchParams.get("udm") !== AI_MODE_UDM) return;
 
-  // Respect the on/off toggle so "pause" pauses this too.
+  const udm = url.searchParams.get("udm");
+
+  // Already plain Web results -> nothing to do (also prevents redirect loops).
+  if (udm === WEB_UDM) return;
+
+  // Act on AI Mode (udm=50) AND on normal searches that would show an
+  // AI Overview (no udm, or any udm other than 14). Safari's declarativeNetRequest
+  // queryTransform redirect (rules.json rule 21) is silently ignored, so we do the
+  // udm=14 rewrite here in the worker via webNavigation instead.
+
   const { enabled } = await chrome.storage.local.get("enabled");
   if (enabled === false) return;
 
@@ -348,8 +356,8 @@ function registerWebNavigation() {
   }
   if (registerWebNavigation._done) return;
   registerWebNavigation._done = true;
-  chrome.webNavigation.onBeforeNavigate.addListener(redirectAiMode, AI_MODE_FILTER);
-  chrome.webNavigation.onHistoryStateUpdated.addListener(redirectAiMode, AI_MODE_FILTER);
+  chrome.webNavigation.onBeforeNavigate.addListener(redirectGoogleAI, AI_MODE_FILTER);
+  chrome.webNavigation.onHistoryStateUpdated.addListener(redirectGoogleAI, AI_MODE_FILTER);
   console.log("[AI Blocker] webNavigation listeners registered");
 }
 setTimeout(registerWebNavigation, 0);
