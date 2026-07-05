@@ -9,6 +9,8 @@
 /* Begin PBXBuildFile section */
 		FF5532BF2FFA194400904276 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532BE2FFA194400904276 /* ContentView.swift */; };
 		FF5532C12FFA195000904276 /* AIBlockerProApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532C02FFA195000904276 /* AIBlockerProApp.swift */; };
+		FF5532C52FFAEEFE00904276 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532C22FFAEEFD00904276 /* SignInView.swift */; };
+		FF5532C72FFAF1B900904276 /* SupabaseAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532C62FFAF1B900904276 /* SupabaseAuth.swift */; };
 		FF6935032FEB5B0D00F2D116 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FF6935012FEB5B0D00F2D116 /* LaunchScreen.storyboard */; };
 		FF69350F2FEB5B0D00F2D116 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF69350E2FEB5B0D00F2D116 /* AppDelegate.swift */; };
 		FF6935122FEB5B0D00F2D116 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FF6935102FEB5B0D00F2D116 /* Main.storyboard */; };
@@ -90,6 +92,8 @@
 		FF5532BD2FFA167800904276 /* Products.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Products.storekit; sourceTree = "<group>"; };
 		FF5532BE2FFA194400904276 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		FF5532C02FFA195000904276 /* AIBlockerProApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIBlockerProApp.swift; sourceTree = "<group>"; };
+		FF5532C22FFAEEFD00904276 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+		FF5532C62FFAF1B900904276 /* SupabaseAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseAuth.swift; sourceTree = "<group>"; };
 		FF6934EE2FEB5B0C00F2D116 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
 		FF6934EF2FEB5B0C00F2D116 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
 		FF6934F02FEB5B0C00F2D116 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
@@ -152,6 +156,7 @@
 		FF6934E62FEB5B0C00F2D116 = {
 			isa = PBXGroup;
 			children = (
+				FF5532C22FFAEEFD00904276 /* SignInView.swift */,
 				FF5532BD2FFA167800904276 /* Products.storekit */,
 				FF6934EB2FEB5B0C00F2D116 /* Shared (App) */,
 				FF6934F42FEB5B0D00F2D116 /* Shared (Extension) */,
@@ -160,6 +165,7 @@
 				FF69351C2FEB5B0D00F2D116 /* iOS (Extension) */,
 				FF6935262FEB5B0D00F2D116 /* macOS (Extension) */,
 				FF6934FB2FEB5B0D00F2D116 /* Products */,
+				FF5532C62FFAF1B900904276 /* SupabaseAuth.swift */,
 			);
 			sourceTree = "<group>";
 		};
@@ -448,6 +454,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				FF5532BF2FFA194400904276 /* ContentView.swift in Sources */,
+				FF5532C52FFAEEFE00904276 /* SignInView.swift in Sources */,
+				FF5532C72FFAF1B900904276 /* SupabaseAuth.swift in Sources */,
 				FF5532C12FFA195000904276 /* AIBlockerProApp.swift in Sources */,
 				FF6935302FEB5B0D00F2D116 /* ViewController.swift in Sources */,
 			);

@@ -1,27 +1,37 @@
 import SwiftUI
 
-// Placeholder root view for Piece 1. Confirms SwiftUI renders and the app runs.
-// In later pieces this becomes the real screen: signed-out -> sign in,
-// signed-in + free -> paywall, signed-in + pro -> "You're Pro" status.
-
 struct ContentView: View {
+    @StateObject private var auth = SupabaseAuth()
+
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "hand.raised.slash.fill")
-                .font(.system(size: 56, weight: .medium))
-                .foregroundStyle(.tint)
-
-            Text("AI Blocker Pro")
-                .font(.largeTitle.weight(.bold))
-
-            Text("SwiftUI is running.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        Group {
+            if auth.isSignedIn {
+                SignedInPlaceholder().environmentObject(auth)
+            } else {
+                SignInView().environmentObject(auth)
+            }
         }
-        .padding()
     }
 }
 
-#Preview {
-    ContentView()
+struct SignedInPlaceholder: View {
+    @EnvironmentObject var auth: SupabaseAuth
+
+    var body: some View {
+        VStack(spacing: 16) {
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: 52)).foregroundStyle(.green)
+            Text("Signed in").font(.title2.weight(.bold))
+            if let email = auth.email {
+                Text(email).font(.subheadline).foregroundStyle(.secondary)
+            }
+            if let uid = auth.userId {
+                Text("User ID: \(uid)")
+                    .font(.caption2.monospaced()).foregroundStyle(.secondary)
+                    .padding(.horizontal).multilineTextAlignment(.center)
+            }
+            Button("Sign out") { auth.signOut() }.padding(.top, 8)
+        }
+        .padding()
+    }
 }
