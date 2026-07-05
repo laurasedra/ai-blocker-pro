@@ -14,6 +14,11 @@
 			<key>orderHint</key>
 			<integer>1</integer>
 		</dict>
+		<key>AI Blocker Pro Extension (iOS).xcscheme_^#shared#^_</key>
+		<dict>
+			<key>orderHint</key>
+			<integer>2</integer>
+		</dict>
 	</dict>
 	<key>SuppressBuildableAutocreation</key>
 	<dict>
@@ -23,6 +28,11 @@
 			<true/>
 		</dict>
 		<key>FF69350B2FEB5B0D00F2D116</key>
+		<dict>
+			<key>primary</key>
+			<true/>
+		</dict>
+		<key>FF6935172FEB5B0D00F2D116</key>
 		<dict>
 			<key>primary</key>
 			<true/>

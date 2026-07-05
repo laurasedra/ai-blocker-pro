@@ -11,6 +11,9 @@
 		FF5532C12FFA195000904276 /* AIBlockerProApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532C02FFA195000904276 /* AIBlockerProApp.swift */; };
 		FF5532C52FFAEEFE00904276 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532C22FFAEEFD00904276 /* SignInView.swift */; };
 		FF5532C72FFAF1B900904276 /* SupabaseAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532C62FFAF1B900904276 /* SupabaseAuth.swift */; };
+		FF5532CB2FFAF30500904276 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532CA2FFAF30500904276 /* Store.swift */; };
+		FF5532CE2FFAF74900904276 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532CC2FFAF74900904276 /* PaywallView.swift */; };
+		FF5532CF2FFAF74900904276 /* ProStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532CD2FFAF74900904276 /* ProStatusView.swift */; };
 		FF6935032FEB5B0D00F2D116 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FF6935012FEB5B0D00F2D116 /* LaunchScreen.storyboard */; };
 		FF69350F2FEB5B0D00F2D116 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF69350E2FEB5B0D00F2D116 /* AppDelegate.swift */; };
 		FF6935122FEB5B0D00F2D116 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FF6935102FEB5B0D00F2D116 /* Main.storyboard */; };
@@ -44,6 +47,7 @@
 		FF6935592FEB5B0E00F2D116 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = FF69354B2FEB5B0E00F2D116 /* icons */; };
 		FF69355A2FEB5B0E00F2D116 /* rules.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354C2FEB5B0E00F2D116 /* rules.json */; };
 		FF69355B2FEB5B0E00F2D116 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354D2FEB5B0E00F2D116 /* manifest.json */; };
+		FFF5C7CB2FFAF984003F0406 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7CA2FFAF984003F0406 /* HomeView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -94,6 +98,9 @@
 		FF5532C02FFA195000904276 /* AIBlockerProApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIBlockerProApp.swift; sourceTree = "<group>"; };
 		FF5532C22FFAEEFD00904276 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		FF5532C62FFAF1B900904276 /* SupabaseAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseAuth.swift; sourceTree = "<group>"; };
+		FF5532CA2FFAF30500904276 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		FF5532CC2FFAF74900904276 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
+		FF5532CD2FFAF74900904276 /* ProStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProStatusView.swift; sourceTree = "<group>"; };
 		FF6934EE2FEB5B0C00F2D116 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
 		FF6934EF2FEB5B0C00F2D116 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
 		FF6934F02FEB5B0C00F2D116 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
@@ -119,6 +126,7 @@
 		FF69354B2FEB5B0E00F2D116 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = ../../../extension/icons; sourceTree = "<group>"; };
 		FF69354C2FEB5B0E00F2D116 /* rules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = rules.json; path = ../../../extension/rules.json; sourceTree = "<group>"; };
 		FF69354D2FEB5B0E00F2D116 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../../../extension/manifest.json; sourceTree = "<group>"; };
+		FFF5C7CA2FFAF984003F0406 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -156,6 +164,10 @@
 		FF6934E62FEB5B0C00F2D116 = {
 			isa = PBXGroup;
 			children = (
+				FFF5C7CA2FFAF984003F0406 /* HomeView.swift */,
+				FF5532CC2FFAF74900904276 /* PaywallView.swift */,
+				FF5532CD2FFAF74900904276 /* ProStatusView.swift */,
+				FF5532CA2FFAF30500904276 /* Store.swift */,
 				FF5532C22FFAEEFD00904276 /* SignInView.swift */,
 				FF5532BD2FFA167800904276 /* Products.storekit */,
 				FF6934EB2FEB5B0C00F2D116 /* Shared (App) */,
@@ -453,8 +465,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FFF5C7CB2FFAF984003F0406 /* HomeView.swift in Sources */,
+				FF5532CB2FFAF30500904276 /* Store.swift in Sources */,
 				FF5532BF2FFA194400904276 /* ContentView.swift in Sources */,
 				FF5532C52FFAEEFE00904276 /* SignInView.swift in Sources */,
+				FF5532CE2FFAF74900904276 /* PaywallView.swift in Sources */,
+				FF5532CF2FFAF74900904276 /* ProStatusView.swift in Sources */,
 				FF5532C72FFAF1B900904276 /* SupabaseAuth.swift in Sources */,
 				FF5532C12FFA195000904276 /* AIBlockerProApp.swift in Sources */,
 				FF6935302FEB5B0D00F2D116 /* ViewController.swift in Sources */,
