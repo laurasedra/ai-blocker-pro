@@ -9,8 +9,12 @@ function showView(id) {
 // ── Init ─────────────────────────────────────────────────────────────────────
 async function init() {
   showView("view-loading");
-  const status = await msg("GET_STATUS");
-  // Also refresh tier in background
+  let status = await msg("GET_STATUS");
+  if (!status) {
+    // Background didn't respond — fall back to logged-out state instead of hanging
+    console.warn("GET_STATUS returned nothing; defaulting to auth view");
+    status = { loggedIn: false };
+  }
   msg("REFRESH_TIER");
 
   if (!status.loggedIn) {
@@ -198,9 +202,20 @@ document.getElementById("auth-password").addEventListener("keydown", e => {
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function msg(type, data = {}) {
-  return new Promise(resolve =>
-    chrome.runtime.sendMessage({ type, ...data }, resolve)
-  );
+  return new Promise(resolve => {
+    let settled = false;
+    const done = v => { if (!settled) { settled = true; resolve(v); } };
+    const timer = setTimeout(() => done(undefined), 5000); // never hang
+    try {
+      const p = chrome.runtime.sendMessage({ type, ...data }, r => { clearTimeout(timer); done(r); });
+      if (p && typeof p.then === "function") {
+        p.then(r => { clearTimeout(timer); done(r); }).catch(() => { clearTimeout(timer); done(undefined); });
+      }
+    } catch (e) {
+      clearTimeout(timer);
+      done(undefined);
+    }
+  });
 }
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }

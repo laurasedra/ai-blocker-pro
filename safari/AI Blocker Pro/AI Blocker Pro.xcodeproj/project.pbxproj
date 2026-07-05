@@ -1,0 +1,997 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		FF5532BF2FFA194400904276 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532BE2FFA194400904276 /* ContentView.swift */; };
+		FF5532C12FFA195000904276 /* AIBlockerProApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF5532C02FFA195000904276 /* AIBlockerProApp.swift */; };
+		FF6935032FEB5B0D00F2D116 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FF6935012FEB5B0D00F2D116 /* LaunchScreen.storyboard */; };
+		FF69350F2FEB5B0D00F2D116 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF69350E2FEB5B0D00F2D116 /* AppDelegate.swift */; };
+		FF6935122FEB5B0D00F2D116 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = FF6935102FEB5B0D00F2D116 /* Main.storyboard */; };
+		FF6935192FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FF6935182FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FF6935232FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = FF6935222FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FF6935282FEB5B0D00F2D116 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = FF6934ED2FEB5B0C00F2D116 /* Main.html */; };
+		FF6935292FEB5B0D00F2D116 /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = FF6934ED2FEB5B0C00F2D116 /* Main.html */; };
+		FF69352A2FEB5B0D00F2D116 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = FF6934EF2FEB5B0C00F2D116 /* Icon.png */; };
+		FF69352B2FEB5B0D00F2D116 /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = FF6934EF2FEB5B0C00F2D116 /* Icon.png */; };
+		FF69352C2FEB5B0D00F2D116 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = FF6934F02FEB5B0C00F2D116 /* Style.css */; };
+		FF69352D2FEB5B0D00F2D116 /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = FF6934F02FEB5B0C00F2D116 /* Style.css */; };
+		FF69352E2FEB5B0D00F2D116 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6934F12FEB5B0C00F2D116 /* Script.js */; };
+		FF69352F2FEB5B0D00F2D116 /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6934F12FEB5B0C00F2D116 /* Script.js */; };
+		FF6935302FEB5B0D00F2D116 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6934F22FEB5B0C00F2D116 /* ViewController.swift */; };
+		FF6935312FEB5B0D00F2D116 /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6934F22FEB5B0C00F2D116 /* ViewController.swift */; };
+		FF6935322FEB5B0D00F2D116 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FF6934F32FEB5B0D00F2D116 /* Assets.xcassets */; };
+		FF6935332FEB5B0D00F2D116 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FF6934F32FEB5B0D00F2D116 /* Assets.xcassets */; };
+		FF6935342FEB5B0D00F2D116 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6934F52FEB5B0D00F2D116 /* SafariWebExtensionHandler.swift */; };
+		FF6935352FEB5B0D00F2D116 /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF6934F52FEB5B0D00F2D116 /* SafariWebExtensionHandler.swift */; };
+		FF69354E2FEB5B0E00F2D116 /* popup in Resources */ = {isa = PBXBuildFile; fileRef = FF6935472FEB5B0E00F2D116 /* popup */; };
+		FF69354F2FEB5B0E00F2D116 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935482FEB5B0E00F2D116 /* background.js */; };
+		FF6935502FEB5B0E00F2D116 /* config.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935492FEB5B0E00F2D116 /* config.js */; };
+		FF6935512FEB5B0E00F2D116 /* _metadata in Resources */ = {isa = PBXBuildFile; fileRef = FF69354A2FEB5B0E00F2D116 /* _metadata */; };
+		FF6935522FEB5B0E00F2D116 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = FF69354B2FEB5B0E00F2D116 /* icons */; };
+		FF6935532FEB5B0E00F2D116 /* rules.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354C2FEB5B0E00F2D116 /* rules.json */; };
+		FF6935542FEB5B0E00F2D116 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354D2FEB5B0E00F2D116 /* manifest.json */; };
+		FF6935552FEB5B0E00F2D116 /* popup in Resources */ = {isa = PBXBuildFile; fileRef = FF6935472FEB5B0E00F2D116 /* popup */; };
+		FF6935562FEB5B0E00F2D116 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935482FEB5B0E00F2D116 /* background.js */; };
+		FF6935572FEB5B0E00F2D116 /* config.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935492FEB5B0E00F2D116 /* config.js */; };
+		FF6935582FEB5B0E00F2D116 /* _metadata in Resources */ = {isa = PBXBuildFile; fileRef = FF69354A2FEB5B0E00F2D116 /* _metadata */; };
+		FF6935592FEB5B0E00F2D116 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = FF69354B2FEB5B0E00F2D116 /* icons */; };
+		FF69355A2FEB5B0E00F2D116 /* rules.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354C2FEB5B0E00F2D116 /* rules.json */; };
+		FF69355B2FEB5B0E00F2D116 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354D2FEB5B0E00F2D116 /* manifest.json */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		FF69351A2FEB5B0D00F2D116 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FF6934E72FEB5B0C00F2D116 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FF6935172FEB5B0D00F2D116;
+			remoteInfo = "AI Blocker Pro Extension (iOS)";
+		};
+		FF6935242FEB5B0D00F2D116 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = FF6934E72FEB5B0C00F2D116 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FF6935212FEB5B0D00F2D116;
+			remoteInfo = "AI Blocker Pro Extension (macOS)";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FF69353B2FEB5B0D00F2D116 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FF6935192FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF6935422FEB5B0D00F2D116 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				FF6935232FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		FF5532BD2FFA167800904276 /* Products.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = Products.storekit; sourceTree = "<group>"; };
+		FF5532BE2FFA194400904276 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		FF5532C02FFA195000904276 /* AIBlockerProApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIBlockerProApp.swift; sourceTree = "<group>"; };
+		FF6934EE2FEB5B0C00F2D116 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
+		FF6934EF2FEB5B0C00F2D116 /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
+		FF6934F02FEB5B0C00F2D116 /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
+		FF6934F12FEB5B0C00F2D116 /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
+		FF6934F22FEB5B0C00F2D116 /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		FF6934F32FEB5B0D00F2D116 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FF6934F52FEB5B0D00F2D116 /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		FF6934FA2FEB5B0D00F2D116 /* AI Blocker Pro.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AI Blocker Pro.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		FF6935022FEB5B0D00F2D116 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		FF6935072FEB5B0D00F2D116 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FF69350C2FEB5B0D00F2D116 /* AI Blocker Pro.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "AI Blocker Pro.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		FF69350E2FEB5B0D00F2D116 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		FF6935112FEB5B0D00F2D116 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		FF6935132FEB5B0D00F2D116 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FF6935182FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "AI Blocker Pro Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		FF69351D2FEB5B0D00F2D116 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FF6935222FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "AI Blocker Pro Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		FF6935272FEB5B0D00F2D116 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		FF6935472FEB5B0E00F2D116 /* popup */ = {isa = PBXFileReference; lastKnownFileType = folder; name = popup; path = ../../../extension/popup; sourceTree = "<group>"; };
+		FF6935482FEB5B0E00F2D116 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = ../../../extension/background.js; sourceTree = "<group>"; };
+		FF6935492FEB5B0E00F2D116 /* config.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = config.js; path = ../../../extension/config.js; sourceTree = "<group>"; };
+		FF69354A2FEB5B0E00F2D116 /* _metadata */ = {isa = PBXFileReference; lastKnownFileType = folder; name = _metadata; path = ../../../extension/_metadata; sourceTree = "<group>"; };
+		FF69354B2FEB5B0E00F2D116 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = ../../../extension/icons; sourceTree = "<group>"; };
+		FF69354C2FEB5B0E00F2D116 /* rules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = rules.json; path = ../../../extension/rules.json; sourceTree = "<group>"; };
+		FF69354D2FEB5B0E00F2D116 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../../../extension/manifest.json; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		FF6934F72FEB5B0D00F2D116 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF6935092FEB5B0D00F2D116 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF6935152FEB5B0D00F2D116 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF69351F2FEB5B0D00F2D116 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		FF6934E62FEB5B0C00F2D116 = {
+			isa = PBXGroup;
+			children = (
+				FF5532BD2FFA167800904276 /* Products.storekit */,
+				FF6934EB2FEB5B0C00F2D116 /* Shared (App) */,
+				FF6934F42FEB5B0D00F2D116 /* Shared (Extension) */,
+				FF6934FC2FEB5B0D00F2D116 /* iOS (App) */,
+				FF69350D2FEB5B0D00F2D116 /* macOS (App) */,
+				FF69351C2FEB5B0D00F2D116 /* iOS (Extension) */,
+				FF6935262FEB5B0D00F2D116 /* macOS (Extension) */,
+				FF6934FB2FEB5B0D00F2D116 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		FF6934EB2FEB5B0C00F2D116 /* Shared (App) */ = {
+			isa = PBXGroup;
+			children = (
+				FF6934F22FEB5B0C00F2D116 /* ViewController.swift */,
+				FF6934F32FEB5B0D00F2D116 /* Assets.xcassets */,
+				FF6934EC2FEB5B0C00F2D116 /* Resources */,
+			);
+			path = "Shared (App)";
+			sourceTree = "<group>";
+		};
+		FF6934EC2FEB5B0C00F2D116 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FF6934ED2FEB5B0C00F2D116 /* Main.html */,
+				FF6934EF2FEB5B0C00F2D116 /* Icon.png */,
+				FF6934F02FEB5B0C00F2D116 /* Style.css */,
+				FF6934F12FEB5B0C00F2D116 /* Script.js */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		FF6934F42FEB5B0D00F2D116 /* Shared (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				FF6935462FEB5B0E00F2D116 /* Resources */,
+				FF6934F52FEB5B0D00F2D116 /* SafariWebExtensionHandler.swift */,
+			);
+			path = "Shared (Extension)";
+			sourceTree = "<group>";
+		};
+		FF6934FB2FEB5B0D00F2D116 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FF6934FA2FEB5B0D00F2D116 /* AI Blocker Pro.app */,
+				FF69350C2FEB5B0D00F2D116 /* AI Blocker Pro.app */,
+				FF6935182FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex */,
+				FF6935222FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FF6934FC2FEB5B0D00F2D116 /* iOS (App) */ = {
+			isa = PBXGroup;
+			children = (
+				FF6935012FEB5B0D00F2D116 /* LaunchScreen.storyboard */,
+				FF6935072FEB5B0D00F2D116 /* Info.plist */,
+				FF5532BE2FFA194400904276 /* ContentView.swift */,
+				FF5532C02FFA195000904276 /* AIBlockerProApp.swift */,
+			);
+			path = "iOS (App)";
+			sourceTree = "<group>";
+		};
+		FF69350D2FEB5B0D00F2D116 /* macOS (App) */ = {
+			isa = PBXGroup;
+			children = (
+				FF69350E2FEB5B0D00F2D116 /* AppDelegate.swift */,
+				FF6935102FEB5B0D00F2D116 /* Main.storyboard */,
+				FF6935132FEB5B0D00F2D116 /* Info.plist */,
+			);
+			path = "macOS (App)";
+			sourceTree = "<group>";
+		};
+		FF69351C2FEB5B0D00F2D116 /* iOS (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				FF69351D2FEB5B0D00F2D116 /* Info.plist */,
+			);
+			path = "iOS (Extension)";
+			sourceTree = "<group>";
+		};
+		FF6935262FEB5B0D00F2D116 /* macOS (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				FF6935272FEB5B0D00F2D116 /* Info.plist */,
+			);
+			path = "macOS (Extension)";
+			sourceTree = "<group>";
+		};
+		FF6935462FEB5B0E00F2D116 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				FF6935472FEB5B0E00F2D116 /* popup */,
+				FF6935482FEB5B0E00F2D116 /* background.js */,
+				FF6935492FEB5B0E00F2D116 /* config.js */,
+				FF69354A2FEB5B0E00F2D116 /* _metadata */,
+				FF69354B2FEB5B0E00F2D116 /* icons */,
+				FF69354C2FEB5B0E00F2D116 /* rules.json */,
+				FF69354D2FEB5B0E00F2D116 /* manifest.json */,
+			);
+			name = Resources;
+			path = "Shared (Extension)";
+			sourceTree = SOURCE_ROOT;
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		FF6934F92FEB5B0D00F2D116 /* AI Blocker Pro (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF69353C2FEB5B0D00F2D116 /* Build configuration list for PBXNativeTarget "AI Blocker Pro (iOS)" */;
+			buildPhases = (
+				FF6934F62FEB5B0D00F2D116 /* Sources */,
+				FF6934F72FEB5B0D00F2D116 /* Frameworks */,
+				FF6934F82FEB5B0D00F2D116 /* Resources */,
+				FF69353B2FEB5B0D00F2D116 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FF69351B2FEB5B0D00F2D116 /* PBXTargetDependency */,
+			);
+			name = "AI Blocker Pro (iOS)";
+			packageProductDependencies = (
+			);
+			productName = "AI Blocker Pro (iOS)";
+			productReference = FF6934FA2FEB5B0D00F2D116 /* AI Blocker Pro.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FF69350B2FEB5B0D00F2D116 /* AI Blocker Pro (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF6935432FEB5B0D00F2D116 /* Build configuration list for PBXNativeTarget "AI Blocker Pro (macOS)" */;
+			buildPhases = (
+				FF6935082FEB5B0D00F2D116 /* Sources */,
+				FF6935092FEB5B0D00F2D116 /* Frameworks */,
+				FF69350A2FEB5B0D00F2D116 /* Resources */,
+				FF6935422FEB5B0D00F2D116 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FF6935252FEB5B0D00F2D116 /* PBXTargetDependency */,
+			);
+			name = "AI Blocker Pro (macOS)";
+			packageProductDependencies = (
+			);
+			productName = "AI Blocker Pro (macOS)";
+			productReference = FF69350C2FEB5B0D00F2D116 /* AI Blocker Pro.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FF6935172FEB5B0D00F2D116 /* AI Blocker Pro Extension (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF6935382FEB5B0D00F2D116 /* Build configuration list for PBXNativeTarget "AI Blocker Pro Extension (iOS)" */;
+			buildPhases = (
+				FF6935142FEB5B0D00F2D116 /* Sources */,
+				FF6935152FEB5B0D00F2D116 /* Frameworks */,
+				FF6935162FEB5B0D00F2D116 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "AI Blocker Pro Extension (iOS)";
+			packageProductDependencies = (
+			);
+			productName = "AI Blocker Pro Extension (iOS)";
+			productReference = FF6935182FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		FF6935212FEB5B0D00F2D116 /* AI Blocker Pro Extension (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FF69353F2FEB5B0D00F2D116 /* Build configuration list for PBXNativeTarget "AI Blocker Pro Extension (macOS)" */;
+			buildPhases = (
+				FF69351E2FEB5B0D00F2D116 /* Sources */,
+				FF69351F2FEB5B0D00F2D116 /* Frameworks */,
+				FF6935202FEB5B0D00F2D116 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "AI Blocker Pro Extension (macOS)";
+			packageProductDependencies = (
+			);
+			productName = "AI Blocker Pro Extension (macOS)";
+			productReference = FF6935222FEB5B0D00F2D116 /* AI Blocker Pro Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		FF6934E72FEB5B0C00F2D116 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2660;
+				LastUpgradeCheck = 2660;
+				TargetAttributes = {
+					FF6934F92FEB5B0D00F2D116 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					FF69350B2FEB5B0D00F2D116 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					FF6935172FEB5B0D00F2D116 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+					FF6935212FEB5B0D00F2D116 = {
+						CreatedOnToolsVersion = 26.6;
+					};
+				};
+			};
+			buildConfigurationList = FF6934EA2FEB5B0C00F2D116 /* Build configuration list for PBXProject "AI Blocker Pro" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = FF6934E62FEB5B0C00F2D116;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FF6934FB2FEB5B0D00F2D116 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				FF6934F92FEB5B0D00F2D116 /* AI Blocker Pro (iOS) */,
+				FF69350B2FEB5B0D00F2D116 /* AI Blocker Pro (macOS) */,
+				FF6935172FEB5B0D00F2D116 /* AI Blocker Pro Extension (iOS) */,
+				FF6935212FEB5B0D00F2D116 /* AI Blocker Pro Extension (macOS) */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		FF6934F82FEB5B0D00F2D116 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF69352A2FEB5B0D00F2D116 /* Icon.png in Resources */,
+				FF6935032FEB5B0D00F2D116 /* LaunchScreen.storyboard in Resources */,
+				FF6935282FEB5B0D00F2D116 /* Main.html in Resources */,
+				FF69352E2FEB5B0D00F2D116 /* Script.js in Resources */,
+				FF6935322FEB5B0D00F2D116 /* Assets.xcassets in Resources */,
+				FF69352C2FEB5B0D00F2D116 /* Style.css in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF69350A2FEB5B0D00F2D116 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF69352B2FEB5B0D00F2D116 /* Icon.png in Resources */,
+				FF69352D2FEB5B0D00F2D116 /* Style.css in Resources */,
+				FF6935122FEB5B0D00F2D116 /* Main.storyboard in Resources */,
+				FF69352F2FEB5B0D00F2D116 /* Script.js in Resources */,
+				FF6935332FEB5B0D00F2D116 /* Assets.xcassets in Resources */,
+				FF6935292FEB5B0D00F2D116 /* Main.html in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF6935162FEB5B0D00F2D116 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF6935572FEB5B0E00F2D116 /* config.js in Resources */,
+				FF69355B2FEB5B0E00F2D116 /* manifest.json in Resources */,
+				FF6935582FEB5B0E00F2D116 /* _metadata in Resources */,
+				FF6935562FEB5B0E00F2D116 /* background.js in Resources */,
+				FF69355A2FEB5B0E00F2D116 /* rules.json in Resources */,
+				FF6935592FEB5B0E00F2D116 /* icons in Resources */,
+				FF6935552FEB5B0E00F2D116 /* popup in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF6935202FEB5B0D00F2D116 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF6935502FEB5B0E00F2D116 /* config.js in Resources */,
+				FF6935542FEB5B0E00F2D116 /* manifest.json in Resources */,
+				FF6935512FEB5B0E00F2D116 /* _metadata in Resources */,
+				FF69354F2FEB5B0E00F2D116 /* background.js in Resources */,
+				FF6935532FEB5B0E00F2D116 /* rules.json in Resources */,
+				FF6935522FEB5B0E00F2D116 /* icons in Resources */,
+				FF69354E2FEB5B0E00F2D116 /* popup in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		FF6934F62FEB5B0D00F2D116 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF5532BF2FFA194400904276 /* ContentView.swift in Sources */,
+				FF5532C12FFA195000904276 /* AIBlockerProApp.swift in Sources */,
+				FF6935302FEB5B0D00F2D116 /* ViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF6935082FEB5B0D00F2D116 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF6935312FEB5B0D00F2D116 /* ViewController.swift in Sources */,
+				FF69350F2FEB5B0D00F2D116 /* AppDelegate.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF6935142FEB5B0D00F2D116 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF6935342FEB5B0D00F2D116 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF69351E2FEB5B0D00F2D116 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF6935352FEB5B0D00F2D116 /* SafariWebExtensionHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		FF69351B2FEB5B0D00F2D116 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FF6935172FEB5B0D00F2D116 /* AI Blocker Pro Extension (iOS) */;
+			targetProxy = FF69351A2FEB5B0D00F2D116 /* PBXContainerItemProxy */;
+		};
+		FF6935252FEB5B0D00F2D116 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FF6935212FEB5B0D00F2D116 /* AI Blocker Pro Extension (macOS) */;
+			targetProxy = FF6935242FEB5B0D00F2D116 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		FF6934ED2FEB5B0C00F2D116 /* Main.html */ = {
+			isa = PBXVariantGroup;
+			children = (
+				FF6934EE2FEB5B0C00F2D116 /* Base */,
+			);
+			name = Main.html;
+			sourceTree = "<group>";
+		};
+		FF6935012FEB5B0D00F2D116 /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				FF6935022FEB5B0D00F2D116 /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		FF6935102FEB5B0D00F2D116 /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				FF6935112FEB5B0D00F2D116 /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		FF6935362FEB5B0D00F2D116 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		FF6935372FEB5B0D00F2D116 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		FF6935392FEB5B0D00F2D116 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GM77J26D38;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.laurasedra.aiblockerpro.Extension;
+				PRODUCT_NAME = "AI Blocker Pro Extension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FF69353A2FEB5B0D00F2D116 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GM77J26D38;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.laurasedra.aiblockerpro.Extension;
+				PRODUCT_NAME = "AI Blocker Pro Extension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		FF69353D2FEB5B0D00F2D116 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GM77J26D38;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = "";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.laurasedra.aiblockerpro;
+				PRODUCT_NAME = "AI Blocker Pro";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		FF69353E2FEB5B0D00F2D116 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GM77J26D38;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = "";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.laurasedra.aiblockerpro;
+				PRODUCT_NAME = "AI Blocker Pro";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		FF6935402FEB5B0D00F2D116 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GM77J26D38;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.laurasedra.aiblockerpro.Extension;
+				PRODUCT_NAME = "AI Blocker Pro Extension";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		FF6935412FEB5B0D00F2D116 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GM77J26D38;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.laurasedra.aiblockerpro.Extension;
+				PRODUCT_NAME = "AI Blocker Pro Extension";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		FF6935442FEB5B0D00F2D116 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GM77J26D38;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.laurasedra.aiblockerpro;
+				PRODUCT_NAME = "AI Blocker Pro";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		FF6935452FEB5B0D00F2D116 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = GM77J26D38;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 10.14;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.laurasedra.aiblockerpro;
+				PRODUCT_NAME = "AI Blocker Pro";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		FF6934EA2FEB5B0C00F2D116 /* Build configuration list for PBXProject "AI Blocker Pro" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF6935362FEB5B0D00F2D116 /* Debug */,
+				FF6935372FEB5B0D00F2D116 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF6935382FEB5B0D00F2D116 /* Build configuration list for PBXNativeTarget "AI Blocker Pro Extension (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF6935392FEB5B0D00F2D116 /* Debug */,
+				FF69353A2FEB5B0D00F2D116 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF69353C2FEB5B0D00F2D116 /* Build configuration list for PBXNativeTarget "AI Blocker Pro (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF69353D2FEB5B0D00F2D116 /* Debug */,
+				FF69353E2FEB5B0D00F2D116 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF69353F2FEB5B0D00F2D116 /* Build configuration list for PBXNativeTarget "AI Blocker Pro Extension (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF6935402FEB5B0D00F2D116 /* Debug */,
+				FF6935412FEB5B0D00F2D116 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		FF6935432FEB5B0D00F2D116 /* Build configuration list for PBXNativeTarget "AI Blocker Pro (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FF6935442FEB5B0D00F2D116 /* Debug */,
+				FF6935452FEB5B0D00F2D116 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = FF6934E72FEB5B0C00F2D116 /* Project object */;
+}
