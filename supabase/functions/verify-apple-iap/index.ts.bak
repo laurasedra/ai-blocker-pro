@@ -1,0 +1,138 @@
+// supabase/functions/verify-apple-iap/index.ts
+//
+// Receives a StoreKit 2 signed transaction (JWS) from the iOS app, verifies it
+// with Apple's App Store Server Library, extracts the appAccountToken (= the
+// Supabase user UUID) and product/expiry, and writes tier='pro' onto that
+// user's profiles row so Pro syncs across iPhone, Chrome, and Safari.
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import {
+  SignedDataVerifier,
+  Environment,
+} from "https://esm.sh/@apple/app-store-server-library@1.4.0";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const BUNDLE_ID = Deno.env.get("APPLE_BUNDLE_ID")!;
+const APPLE_ENV = (Deno.env.get("APPLE_ENVIRONMENT") ?? "Sandbox");
+
+const PRO_PRODUCT_ID = "com.laurasedra.aiblockerpro.pro.monthly";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  try {
+    const { signedTransaction, userId } = await req.json();
+
+    if (!signedTransaction || !userId) {
+      return json({ error: "Missing signedTransaction or userId" }, 400);
+    }
+
+    const environment =
+      APPLE_ENV === "Production" ? Environment.PRODUCTION : Environment.SANDBOX;
+
+    // enableOnlineChecks=false: OCSP revocation lookups can fail in the Deno
+    // edge runtime and throw a bare error. Signature + chain still verified.
+    const verifier = new SignedDataVerifier(
+      appleRootCerts(),
+      false,
+      environment,
+      BUNDLE_ID,
+    );
+
+    let decoded;
+    try {
+      decoded = await verifier.verifyAndDecodeTransaction(signedTransaction);
+      console.log("DECODED OK", JSON.stringify({
+        bundleId: decoded.bundleId,
+        productId: decoded.productId,
+        appAccountToken: decoded.appAccountToken,
+        environment: decoded.environment,
+        expiresDate: decoded.expiresDate,
+      }));
+    } catch (err) {
+      console.error("VERIFY THREW", err instanceof Error ? err.message : String(err), err instanceof Error ? err.stack : "");
+      throw err;
+    }
+
+    console.log("CHECK bundle", decoded.bundleId, "vs", BUNDLE_ID);
+    if (decoded.bundleId !== BUNDLE_ID) {
+      return json({ error: "Bundle ID mismatch" }, 400);
+    }
+    console.log("CHECK product", decoded.productId, "vs", PRO_PRODUCT_ID);
+    if (decoded.productId !== PRO_PRODUCT_ID) {
+      return json({ error: "Unexpected product" }, 400);
+    }
+    if (
+      (console.log("CHECK token", decoded.appAccountToken, "vs", userId), false) ||
+      !decoded.appAccountToken ||
+      decoded.appAccountToken.toLowerCase() !== String(userId).toLowerCase()
+    ) {
+      return json({ error: "Account token mismatch" }, 403);
+    }
+
+    const now = Date.now();
+    const expiresMs = decoded.expiresDate ?? 0;
+    const revoked = decoded.revocationDate != null;
+    const isActive = !revoked && expiresMs > now;
+
+    const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+
+    const update = isActive
+      ? {
+          tier: "pro",
+          apple_original_transaction_id: decoded.originalTransactionId,
+          apple_subscription_status: "active",
+          apple_current_period_end: new Date(expiresMs).toISOString(),
+          entitlement_source: "apple",
+        }
+      : {
+          apple_subscription_status: revoked ? "revoked" : "expired",
+          apple_current_period_end: expiresMs
+            ? new Date(expiresMs).toISOString()
+            : null,
+        };
+
+    const { error } = await admin
+      .from("profiles")
+      .update(update)
+      .eq("id", userId);
+
+    if (error) {
+      return json({ error: `DB update failed: ${error.message}` }, 500);
+    }
+
+    return json({ ok: true, tier: isActive ? "pro" : "free", active: isActive });
+  } catch (e) {
+    return json({ error: `Verification failed: ${e instanceof Error ? e.message : String(e)}`, stack: e instanceof Error ? e.stack : undefined }, 400);
+  }
+});
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function appleRootCerts(): Uint8Array[] {
+  const raw = Deno.env.get("APPLE_ROOT_CERTS_B64");
+  console.log("CERTS present:", !!raw, "len:", raw?.length ?? 0, "parts:", raw ? raw.split(",").length : 0);
+  const b64 = raw;
+  if (!b64) return [];
+  const certs = b64.split(",").map((s) => {
+    const clean = s.trim().replace(/\s/g, "");
+    const bytes = Uint8Array.from(atob(clean), (c) => c.charCodeAt(0));
+    console.log("CERT parsed, bytes:", bytes.length, "first:", bytes[0], bytes[1]);
+    return bytes;
+  });
+  return certs;
+}

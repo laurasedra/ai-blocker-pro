@@ -41,7 +41,7 @@ serve(async (req) => {
     // Fetch profile
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("tier, subscription_status, current_period_end")
+      .select("tier, subscription_status, current_period_end, apple_subscription_status, apple_current_period_end, entitlement_source")
       .eq("id", user.id)
       .single();
 
@@ -51,18 +51,33 @@ serve(async (req) => {
       });
     }
 
-    // Double-check: if subscription expired, downgrade
-    const isProActive =
-      profile.tier === "pro" &&
+    // Pro if EITHER payment source has an active, unexpired subscription.
+    // Stripe (web) and Apple (iOS IAP) both write to this profile; neither
+    // should be able to mask the other.
+    const now = new Date();
+
+    const stripeActive =
       profile.subscription_status === "active" &&
       profile.current_period_end &&
-      new Date(profile.current_period_end) > new Date();
+      new Date(profile.current_period_end) > now;
+
+    const appleActive =
+      profile.apple_subscription_status === "active" &&
+      profile.apple_current_period_end &&
+      new Date(profile.apple_current_period_end) > now;
+
+    const isProActive = stripeActive || appleActive;
 
     return new Response(
       JSON.stringify({
         tier: isProActive ? "pro" : "free",
-        subscription_status: profile.subscription_status,
-        current_period_end: profile.current_period_end,
+        source: stripeActive ? "stripe" : (appleActive ? "apple" : null),
+        subscription_status: stripeActive
+          ? profile.subscription_status
+          : profile.apple_subscription_status,
+        current_period_end: stripeActive
+          ? profile.current_period_end
+          : profile.apple_current_period_end,
         email: user.email,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }

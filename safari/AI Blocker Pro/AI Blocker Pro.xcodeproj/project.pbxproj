@@ -47,7 +47,7 @@
 		FF69355A2FEB5B0E00F2D116 /* rules.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354C2FEB5B0E00F2D116 /* rules.json */; };
 		FF69355B2FEB5B0E00F2D116 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354D2FEB5B0E00F2D116 /* manifest.json */; };
 		FFF5C7CB2FFAF984003F0406 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7CA2FFAF984003F0406 /* HomeView.swift */; };
-		FFF5C7D72FFB2948003F0406 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7D62FFB2948003F0406 /* Store.swift */; };
+		FFF5C7DB300039D6003F0406 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7DA300039D6003F0406 /* Store.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -126,7 +126,7 @@
 		FF69354C2FEB5B0E00F2D116 /* rules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = rules.json; path = ../../../extension/rules.json; sourceTree = "<group>"; };
 		FF69354D2FEB5B0E00F2D116 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = ../../../extension/manifest.json; sourceTree = "<group>"; };
 		FFF5C7CA2FFAF984003F0406 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		FFF5C7D62FFB2948003F0406 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		FFF5C7DA300039D6003F0406 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = Store.swift; path = "iOS (App)/Store.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -164,7 +164,7 @@
 		FF6934E62FEB5B0C00F2D116 = {
 			isa = PBXGroup;
 			children = (
-				FFF5C7D62FFB2948003F0406 /* Store.swift */,
+				FFF5C7DA300039D6003F0406 /* Store.swift */,
 				FFF5C7CA2FFAF984003F0406 /* HomeView.swift */,
 				FF5532CC2FFAF74900904276 /* PaywallView.swift */,
 				FF5532CD2FFAF74900904276 /* ProStatusView.swift */,
@@ -468,7 +468,7 @@
 				FFF5C7CB2FFAF984003F0406 /* HomeView.swift in Sources */,
 				FF5532BF2FFA194400904276 /* ContentView.swift in Sources */,
 				FF5532C52FFAEEFE00904276 /* SignInView.swift in Sources */,
-				FFF5C7D72FFB2948003F0406 /* Store.swift in Sources */,
+				FFF5C7DB300039D6003F0406 /* Store.swift in Sources */,
 				FF5532CE2FFAF74900904276 /* PaywallView.swift in Sources */,
 				FF5532CF2FFAF74900904276 /* ProStatusView.swift in Sources */,
 				FF5532C72FFAF1B900904276 /* SupabaseAuth.swift in Sources */,
@@ -663,7 +663,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
@@ -697,7 +697,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
@@ -734,7 +734,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (App)/Info.plist";
@@ -775,7 +775,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (App)/Info.plist";

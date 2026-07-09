@@ -83,11 +83,17 @@ final class Store: ObservableObject {
         }
     }
 
-    func refreshEntitlement() async {
+    // Check entitlement AND re-sync it to the backend. Called on launch with the
+    // signed-in user's UUID so Supabase self-heals if an earlier verify failed.
+    func refreshEntitlement(accountUUID: String? = nil) async {
+        if let uuid = accountUUID { self.currentAccountUUID = uuid }
         for await entitlement in Transaction.currentEntitlements {
             if case .verified(let transaction) = entitlement,
                transaction.productID == proProductID {
                 self.isPro = true
+                // Push the existing signed transaction to the backend so Supabase
+                // reflects Pro even if the original purchase-time call failed.
+                await verifyWithBackend(jws: entitlement.jwsRepresentation)
                 return
             }
         }
