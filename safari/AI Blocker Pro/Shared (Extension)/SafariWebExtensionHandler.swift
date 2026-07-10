@@ -1,24 +1,14 @@
-//
-//  SafariWebExtensionHandler.swift
-//  Shared (Extension)
-//
-//  Created by laura sedra on 6/23/26.
-//
-
 import SafariServices
 import os.log
+
+// Bridges the Safari web extension's JavaScript to native storage.
+// The extension sends { type: "GET_SESSION" } via browser.runtime.sendNativeMessage
+// and receives the session the container app saved into the shared App Group.
 
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
     func beginRequest(with context: NSExtensionContext) {
         let request = context.inputItems.first as? NSExtensionItem
-
-        let profile: UUID?
-        if #available(iOS 17.0, macOS 14.0, *) {
-            profile = request?.userInfo?[SFExtensionProfileKey] as? UUID
-        } else {
-            profile = request?.userInfo?["profile"] as? UUID
-        }
 
         let message: Any?
         if #available(iOS 15.0, macOS 11.0, *) {
@@ -27,16 +17,31 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             message = request?.userInfo?["message"]
         }
 
-        os_log(.default, "Received message from browser.runtime.sendNativeMessage: %@ (profile: %@)", String(describing: message), profile?.uuidString ?? "none")
+        var responsePayload: [String: Any] = [:]
+
+        if let dict = message as? [String: Any],
+           let type = dict["type"] as? String {
+            switch type {
+            case "GET_SESSION":
+                if let session = SharedSession.asDictionary() {
+                    responsePayload = ["session": session]
+                } else {
+                    responsePayload = ["session": NSNull()]
+                }
+            default:
+                responsePayload = ["error": "Unknown message type: \(type)"]
+            }
+        } else {
+            responsePayload = ["error": "Malformed message"]
+        }
 
         let response = NSExtensionItem()
         if #available(iOS 15.0, macOS 11.0, *) {
-            response.userInfo = [ SFExtensionMessageKey: [ "echo": message ] ]
+            response.userInfo = [ SFExtensionMessageKey: responsePayload ]
         } else {
-            response.userInfo = [ "message": [ "echo": message ] ]
+            response.userInfo = [ "message": responsePayload ]
         }
 
-        context.completeRequest(returningItems: [ response ], completionHandler: nil)
+        context.completeRequest(returningItems: [response], completionHandler: nil)
     }
-
 }

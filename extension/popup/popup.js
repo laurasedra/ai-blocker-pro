@@ -9,13 +9,17 @@ function showView(id) {
 // ── Init ─────────────────────────────────────────────────────────────────────
 async function init() {
   showView("view-loading");
+
+  await msg("ADOPT_NATIVE_SESSION");
+
   let status = await msg("GET_STATUS");
   if (!status) {
-    // Background didn't respond — fall back to logged-out state instead of hanging
     console.warn("GET_STATUS returned nothing; defaulting to auth view");
     status = { loggedIn: false };
   }
   msg("REFRESH_TIER");
+
+  showDebug(status);
 
   if (!status.loggedIn) {
     showView("view-auth");
@@ -24,6 +28,16 @@ async function init() {
 
   showView("view-main");
   renderMain(status);
+}
+
+async function showDebug(status) {
+  const debug = await msg("GET_DEBUG");
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;bottom:0;left:0;right:0;background:#fffbe6;border-top:2px solid #f0c000;font-size:10px;padding:8px;max-height:140px;overflow:auto;white-space:pre-wrap;z-index:9999;font-family:monospace;color:#333;";
+  box.textContent = "DEBUG\n" +
+    "loggedIn: " + status.loggedIn + "\n" +
+    "bridge: " + JSON.stringify(debug, null, 1);
+  document.body.appendChild(box);
 }
 
 init();

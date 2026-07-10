@@ -26,6 +26,7 @@ final class SupabaseAuth: ObservableObject {
     func signOut() {
         userId = nil; email = nil; accessToken = nil
         isSignedIn = false; errorMessage = nil
+        SharedSession.clear()
     }
 
     private func authRequest(path: String, body: [String: String]) async {
@@ -54,8 +55,21 @@ final class SupabaseAuth: ObservableObject {
                     self.userId = user["id"] as? String
                     self.email = user["email"] as? String
                 }
-                if self.accessToken != nil, self.userId != nil {
+                if let tok = self.accessToken, let uid = self.userId {
                     self.isSignedIn = true
+                    // Share the session with the Safari extension via App Group.
+                    SharedSession.save(
+                        accessToken: tok,
+                        refreshToken: json["refresh_token"] as? String,
+                        userId: uid,
+                        email: self.email
+                    )
+                    // Immediate readback, right after writing, in the SAME process,
+                    // SAME function call. If this is nil, the write itself failed.
+                    let immediateCheck = SharedSession.asDictionary()
+                    self.errorMessage = immediateCheck != nil
+                        ? "DEBUG: write OK, readback=\(immediateCheck!)"
+                        : "DEBUG: write ran but IMMEDIATE readback is NIL"
                 } else {
                     errorMessage = "Check your email to confirm your account, then sign in."
                 }

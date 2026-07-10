@@ -6,6 +6,7 @@ import SwiftUI
 struct ProStatusView: View {
     @EnvironmentObject var auth: SupabaseAuth
     @EnvironmentObject var store: Store
+    @State private var sharedReadback: String = "checking..."
 
     var body: some View {
         VStack(spacing: 16) {
@@ -22,10 +23,27 @@ struct ProStatusView: View {
             if let email = auth.email {
                 Text(email).font(.footnote).foregroundStyle(.secondary)
             }
+
+            // TEMP DEBUG: can the app read back what it wrote to the App Group?
+            Text("App Group readback:\n\(sharedReadback)")
+                .font(.caption2.monospaced())
+                .foregroundStyle(.orange)
+                .padding(10)
+                .background(Color.yellow.opacity(0.15))
+                .cornerRadius(8)
+                .padding(.horizontal)
+
             Button("Sign out") { auth.signOut() }
                 .font(.footnote)
                 .padding(.top, 8)
         }
         .padding()
+        .onAppear {
+            if let dict = SharedSession.asDictionary() {
+                sharedReadback = String(describing: dict)
+            } else {
+                sharedReadback = "NIL — App Group container empty or unreadable"
+            }
+        }
     }
 }

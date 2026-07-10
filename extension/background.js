@@ -19,6 +19,8 @@ const CONFIG = {
 
 const RULESET_ID = "ruleset_ai";
 
+const bridgeDebug = { hasSendNativeMessage: null, reply: null, error: null, ranAt: null };
+
 // ─── Force-enable ruleset (Safari silently drops static rulesets) ─────────────
 async function ensureRuleset() {
   try {
@@ -59,6 +61,8 @@ chrome.runtime.onInstalled.addListener(async () => {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const handlers = {
     GET_STATUS:        () => getStatus().then(sendResponse),
+    GET_DEBUG:         () => sendResponse(bridgeDebug),
+    ADOPT_NATIVE_SESSION: () => adoptNativeSession().then((ok) => sendResponse({ ok })),
     SET_ENABLED:       () => setEnabled(msg.value).then(sendResponse),
     SIGN_IN:           () => signIn(msg.email, msg.password).then(sendResponse),
     SIGN_UP:           () => signUp(msg.email, msg.password).then(sendResponse),
@@ -123,6 +127,44 @@ async function signOut() {
   await chrome.storage.local.set({ session: null, tier: "free" });
   await syncDynamicRules();
   return { ok: true };
+}
+
+
+// ─── Native session bridge (Safari/iOS) ──────────────────────────────────────
+// On iOS the container app owns sign-in. It writes the Supabase session into a
+// shared App Group; SafariWebExtensionHandler hands it to us here. Chrome has no
+// sendNativeMessage, so this is a no-op there and normal in-popup auth applies.
+async function adoptNativeSession() {
+  const rt = (typeof browser !== "undefined" && browser.runtime) || chrome.runtime;
+  bridgeDebug.hasSendNativeMessage = !!(rt && typeof rt.sendNativeMessage === "function");
+  bridgeDebug.ranAt = Date.now();
+  if (!rt || typeof rt.sendNativeMessage !== "function") return false;
+
+  try {
+    const reply = await new Promise((resolve, reject) => {
+      try {
+        rt.sendNativeMessage("application.id", { type: "GET_SESSION" }, (r) => {
+          const err = chrome.runtime.lastError;
+          if (err) reject(err); else resolve(r);
+        });
+      } catch (e) { reject(e); }
+    });
+
+    const session = reply && reply.session;
+    if (!session || !session.access_token) return false;
+
+    const existing = await chrome.storage.local.get("session");
+    if (existing.session?.access_token === session.access_token) return true; // already current
+
+    await chrome.storage.local.set({ session });
+    await refreshTier(session.access_token);
+    console.log("[AI Blocker] adopted native session for", session.user?.email);
+    return true;
+  } catch (e) {
+    bridgeDebug.error = e?.message || String(e);
+    console.log("[AI Blocker] no native session:", e?.message || e);
+    return false;
+  }
 }
 
 async function refreshTier(token = null) {
@@ -362,4 +404,6 @@ function registerWebNavigation() {
 }
 setTimeout(registerWebNavigation, 0);
 chrome.runtime.onStartup.addListener(registerWebNavigation);
+chrome.runtime.onStartup.addListener(() => { adoptNativeSession(); });
+setTimeout(() => { adoptNativeSession(); }, 0);
 chrome.runtime.onInstalled.addListener(registerWebNavigation);
