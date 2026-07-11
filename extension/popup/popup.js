@@ -10,6 +10,8 @@ function showView(id) {
 async function init() {
   showView("view-loading");
 
+  // Give the native session bridge (Safari/iOS) a moment to run before we check
+  // status, so a signed-in-on-the-app user is recognized here. No-op on Chrome.
   await msg("ADOPT_NATIVE_SESSION");
 
   let status = await msg("GET_STATUS");
@@ -19,8 +21,6 @@ async function init() {
   }
   msg("REFRESH_TIER");
 
-  showDebug(status);
-
   if (!status.loggedIn) {
     showView("view-auth");
     return;
@@ -28,16 +28,6 @@ async function init() {
 
   showView("view-main");
   renderMain(status);
-}
-
-async function showDebug(status) {
-  const debug = await msg("GET_DEBUG");
-  const box = document.createElement("div");
-  box.style.cssText = "position:fixed;bottom:0;left:0;right:0;background:#fffbe6;border-top:2px solid #f0c000;font-size:10px;padding:8px;max-height:140px;overflow:auto;white-space:pre-wrap;z-index:9999;font-family:monospace;color:#333;";
-  box.textContent = "DEBUG\n" +
-    "loggedIn: " + status.loggedIn + "\n" +
-    "bridge: " + JSON.stringify(debug, null, 1);
-  document.body.appendChild(box);
 }
 
 init();

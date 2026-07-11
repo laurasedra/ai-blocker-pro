@@ -19,8 +19,6 @@ const CONFIG = {
 
 const RULESET_ID = "ruleset_ai";
 
-const bridgeDebug = { hasSendNativeMessage: null, reply: null, error: null, ranAt: null };
-
 // ─── Force-enable ruleset (Safari silently drops static rulesets) ─────────────
 async function ensureRuleset() {
   try {
@@ -61,7 +59,6 @@ chrome.runtime.onInstalled.addListener(async () => {
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const handlers = {
     GET_STATUS:        () => getStatus().then(sendResponse),
-    GET_DEBUG:         () => sendResponse(bridgeDebug),
     ADOPT_NATIVE_SESSION: () => adoptNativeSession().then((ok) => sendResponse({ ok })),
     SET_ENABLED:       () => setEnabled(msg.value).then(sendResponse),
     SIGN_IN:           () => signIn(msg.email, msg.password).then(sendResponse),
@@ -136,8 +133,6 @@ async function signOut() {
 // sendNativeMessage, so this is a no-op there and normal in-popup auth applies.
 async function adoptNativeSession() {
   const rt = (typeof browser !== "undefined" && browser.runtime) || chrome.runtime;
-  bridgeDebug.hasSendNativeMessage = !!(rt && typeof rt.sendNativeMessage === "function");
-  bridgeDebug.ranAt = Date.now();
   if (!rt || typeof rt.sendNativeMessage !== "function") return false;
 
   try {
@@ -161,7 +156,6 @@ async function adoptNativeSession() {
     console.log("[AI Blocker] adopted native session for", session.user?.email);
     return true;
   } catch (e) {
-    bridgeDebug.error = e?.message || String(e);
     console.log("[AI Blocker] no native session:", e?.message || e);
     return false;
   }

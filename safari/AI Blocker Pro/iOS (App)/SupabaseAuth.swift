@@ -29,6 +29,48 @@ final class SupabaseAuth: ObservableObject {
         SharedSession.clear()
     }
 
+    // Required by Apple Guideline 5.1.1(v): users must be able to delete their
+    // account from within the app. Calls the delete-account Edge Function,
+    // which removes the auth.users row (profiles cascades via foreign key).
+    func deleteAccount() async -> Bool {
+        guard let tok = accessToken else {
+            errorMessage = "Not signed in."
+            return false
+        }
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+
+        guard let url = URL(string: supabaseURL + "/functions/v1/delete-account") else {
+            errorMessage = "Invalid URL"
+            return false
+        }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(tok)", forHTTPHeaderField: "Authorization")
+
+        do {
+            let (data, response) = try await URLSession.shared.data(for: request)
+            guard let http = response as? HTTPURLResponse else {
+                errorMessage = "No response from server"
+                return false
+            }
+            if (200...299).contains(http.statusCode) {
+                signOut()
+                return true
+            } else {
+                let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+                errorMessage = (json["error"] as? String) ?? "Failed to delete account (\(http.statusCode))"
+                return false
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
     private func authRequest(path: String, body: [String: String]) async {
         isLoading = true; errorMessage = nil
         defer { isLoading = false }
@@ -58,18 +100,13 @@ final class SupabaseAuth: ObservableObject {
                 if let tok = self.accessToken, let uid = self.userId {
                     self.isSignedIn = true
                     // Share the session with the Safari extension via App Group.
+                    // Share the session with the Safari extension via App Group.
                     SharedSession.save(
                         accessToken: tok,
                         refreshToken: json["refresh_token"] as? String,
                         userId: uid,
                         email: self.email
                     )
-                    // Immediate readback, right after writing, in the SAME process,
-                    // SAME function call. If this is nil, the write itself failed.
-                    let immediateCheck = SharedSession.asDictionary()
-                    self.errorMessage = immediateCheck != nil
-                        ? "DEBUG: write OK, readback=\(immediateCheck!)"
-                        : "DEBUG: write ran but IMMEDIATE readback is NIL"
                 } else {
                     errorMessage = "Check your email to confirm your account, then sign in."
                 }

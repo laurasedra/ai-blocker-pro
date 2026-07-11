@@ -9,6 +9,7 @@ struct HomeView: View {
     @EnvironmentObject var store: Store
 
     @State private var showPaywall = false
+    @State private var showDeleteConfirm = false
 
     var body: some View {
         ScrollView {
@@ -76,8 +77,21 @@ struct HomeView: View {
                 Button("Sign out") { auth.signOut() }
                     .font(.footnote)
                     .padding(.top, 4)
+
+                Button("Delete Account", role: .destructive) {
+                    showDeleteConfirm = true
+                }
+                .font(.footnote)
             }
             .padding(.bottom, 32)
+        }
+        .alert("Delete your account?", isPresented: $showDeleteConfirm) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete", role: .destructive) {
+                Task { await auth.deleteAccount() }
+            }
+        } message: {
+            Text("This permanently deletes your account. This can't be undone.")
         }
         .sheet(isPresented: $showPaywall) {
             PaywallView()

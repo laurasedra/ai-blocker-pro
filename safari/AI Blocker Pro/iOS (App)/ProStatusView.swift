@@ -6,7 +6,7 @@ import SwiftUI
 struct ProStatusView: View {
     @EnvironmentObject var auth: SupabaseAuth
     @EnvironmentObject var store: Store
-    @State private var sharedReadback: String = "checking..."
+    @State private var showDeleteConfirm = false
 
     var body: some View {
         VStack(spacing: 16) {
@@ -23,27 +23,23 @@ struct ProStatusView: View {
             if let email = auth.email {
                 Text(email).font(.footnote).foregroundStyle(.secondary)
             }
-
-            // TEMP DEBUG: can the app read back what it wrote to the App Group?
-            Text("App Group readback:\n\(sharedReadback)")
-                .font(.caption2.monospaced())
-                .foregroundStyle(.orange)
-                .padding(10)
-                .background(Color.yellow.opacity(0.15))
-                .cornerRadius(8)
-                .padding(.horizontal)
-
             Button("Sign out") { auth.signOut() }
                 .font(.footnote)
                 .padding(.top, 8)
+
+            Button("Delete Account", role: .destructive) {
+                showDeleteConfirm = true
+            }
+            .font(.footnote)
         }
         .padding()
-        .onAppear {
-            if let dict = SharedSession.asDictionary() {
-                sharedReadback = String(describing: dict)
-            } else {
-                sharedReadback = "NIL — App Group container empty or unreadable"
+        .alert("Delete your account?", isPresented: $showDeleteConfirm) {
+            Button("Cancel", role: .cancel) {}
+            Button("Delete", role: .destructive) {
+                Task { await auth.deleteAccount() }
             }
+        } message: {
+            Text("This permanently deletes your account and cancels your subscription access. This can't be undone.")
         }
     }
 }
