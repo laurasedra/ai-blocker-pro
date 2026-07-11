@@ -19,7 +19,11 @@ async function init() {
     console.warn("GET_STATUS returned nothing; defaulting to auth view");
     status = { loggedIn: false };
   }
-  msg("REFRESH_TIER");
+  const tierResult = await msg("REFRESH_TIER");
+  if (tierResult?.signedOut) {
+    showView("view-auth");
+    return;
+  }
 
   if (!status.loggedIn) {
     showView("view-auth");

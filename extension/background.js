@@ -175,6 +175,12 @@ async function refreshTier(token = null) {
       `${CONFIG.SUPABASE_URL}/functions/v1/verify-subscription`,
       { headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" } }
     );
+    if (res.status === 401 || res.status === 403) {
+      // Token invalid — the account was likely deleted or the session expired.
+      // Fully sign the extension out rather than leaving a dead session cached.
+      await chrome.storage.local.set({ session: null, tier: "free" });
+      return { tier: "free", signedOut: true };
+    }
     if (!res.ok) {
       await chrome.storage.local.set({ tier: "free" });
       return { tier: "free" };

@@ -6,13 +6,18 @@ import StoreKit
 // After a verified purchase, POSTs the signed transaction (JWS) + the Supabase
 // user UUID to the verify-apple-iap Edge Function, which writes tier=pro to
 // Supabase so Pro syncs across iPhone, Chrome, and Safari.
+//
+// IMPORTANT: isPro is only ever set from the BACKEND's confirmation that this
+// transaction's appAccountToken matches the currently signed-in user — never
+// from local StoreKit state alone. A device can have an active subscription
+// tied to a DIFFERENT (e.g. previously deleted) account; without this check a
+// brand new account on the same device would incorrectly show as Pro.
 
 @MainActor
 final class Store: ObservableObject {
 
     private let proProductID = "com.laurasedra.aiblockerpro.pro.monthly"
 
-    // Edge Function endpoint + anon key (public — safe in the app).
     private let verifyURL = "https://vxngjzuqvxwvnbokcpvh.supabase.co/functions/v1/verify-apple-iap"
     private let anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4bmdqenVxdnh3dm5ib2tjcHZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzNzUwNjksImV4cCI6MjA5Njk1MTA2OX0.uSbTFI2-YP_dnaxu5KIb6sD1R0J_LqucgbNFcvRJ7AM"
 
@@ -21,9 +26,7 @@ final class Store: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
 
-    // The account this purchase belongs to (set when a purchase starts).
     private var currentAccountUUID: String?
-
     private var updatesTask: Task<Void, Never>?
 
     init() {
@@ -83,17 +86,18 @@ final class Store: ObservableObject {
         }
     }
 
-    // Check entitlement AND re-sync it to the backend. Called on launch with the
-    // signed-in user's UUID so Supabase self-heals if an earlier verify failed.
+    // Check entitlement AND re-sync it to the backend. Called on launch/sign-in
+    // with the signed-in user's UUID. isPro is set ONLY from the backend's
+    // account-matched result — never assumed true just because SOME subscription
+    // exists on this device.
     func refreshEntitlement(accountUUID: String? = nil) async {
         if let uuid = accountUUID { self.currentAccountUUID = uuid }
+
         for await entitlement in Transaction.currentEntitlements {
             if case .verified(let transaction) = entitlement,
                transaction.productID == proProductID {
-                self.isPro = true
-                // Push the existing signed transaction to the backend so Supabase
-                // reflects Pro even if the original purchase-time call failed.
-                await verifyWithBackend(jws: entitlement.jwsRepresentation)
+                let matched = await verifyWithBackend(jws: entitlement.jwsRepresentation)
+                self.isPro = matched
                 return
             }
         }
@@ -104,26 +108,30 @@ final class Store: ObservableObject {
         switch transactionResult {
         case .verified(let transaction):
             if transaction.productID == proProductID {
-                self.isPro = (transaction.revocationDate == nil)
+                let matched = await verifyWithBackend(jws: transactionResult.jwsRepresentation)
+                self.isPro = matched && transaction.revocationDate == nil
             }
-            // Send the signed transaction to the backend so Supabase records Pro
-            // for cross-platform sync. jwsRepresentation is the signed JWS string.
-            await verifyWithBackend(jws: transactionResult.jwsRepresentation)
             await transaction.finish()
         case .unverified:
             errorMessage = "Could not verify the purchase."
         }
     }
 
-    // POST { signedTransaction, userId } to the verify-apple-iap Edge Function.
-    private func verifyWithBackend(jws: String) async {
+    // POST { signedTransaction, userId } to verify-apple-iap. Returns true only
+    // if the backend confirms the transaction belongs to currentAccountUUID and
+    // the subscription is active. False for any mismatch, expiry, or error —
+    // "unknown" is treated as NOT pro, since granting Pro incorrectly is worse
+    // than a legitimate subscriber briefly seeing a free state that self-heals
+    // on the next check.
+    @discardableResult
+    private func verifyWithBackend(jws: String) async -> Bool {
         guard let uuid = currentAccountUUID else {
-            // No account context (e.g. a renewal arriving via Transaction.updates
-            // before we set it). We still keep local isPro; backend will reconcile
-            // via Server Notifications V2 later.
-            return
+            // No signed-in account context yet — can't confirm ownership, so
+            // don't grant Pro. This resolves once refreshEntitlement(accountUUID:)
+            // is called with a real UUID (e.g. right after sign-in).
+            return false
         }
-        guard let url = URL(string: verifyURL) else { return }
+        guard let url = URL(string: verifyURL) else { return false }
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -138,13 +146,23 @@ final class Store: ObservableObject {
 
         do {
             let (data, response) = try await URLSession.shared.data(for: request)
-            if let http = response as? HTTPURLResponse,
-               !(200...299).contains(http.statusCode) {
+            guard let http = response as? HTTPURLResponse else {
+                errorMessage = "No response from server"
+                return false
+            }
+            if (200...299).contains(http.statusCode) {
+                let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+                let tier = json["tier"] as? String
+                let active = json["active"] as? Bool ?? (tier == "pro")
+                return active
+            } else {
                 let body = String(data: data, encoding: .utf8) ?? ""
                 errorMessage = "Server verification failed (\(http.statusCode)): \(body)"
+                return false
             }
         } catch {
             errorMessage = "Couldn't reach verification server: \(error.localizedDescription)"
+            return false
         }
     }
 }
