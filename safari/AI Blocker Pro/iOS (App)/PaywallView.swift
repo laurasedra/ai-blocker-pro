@@ -10,9 +10,7 @@ struct PaywallView: View {
 
     private let benefits = [
         "Block any custom domain you want",
-        "Allowlist domains that should never be blocked",
-        "Auto-updated blocklist as new AI services launch",
-        "Sync settings across devices"
+        "Allowlist domains that should never be blocked"
     ]
 
     var body: some View {

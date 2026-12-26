@@ -157,7 +157,16 @@ final class Store: ObservableObject {
                 return active
             } else {
                 let body = String(data: data, encoding: .utf8) ?? ""
-                errorMessage = "Server verification failed (\(http.statusCode)): \(body)"
+                print("[Store] verify-apple-iap failed (\(http.statusCode)): \(body)") // debug only, never shown to user
+
+                switch http.statusCode {
+                case 403:
+                    errorMessage = "This subscription is linked to a different account. Sign in with the account you originally subscribed with, or contact support if you think this is a mistake."
+                case 400:
+                    errorMessage = "We couldn't verify this purchase. Please try again, or contact support if the problem continues."
+                default:
+                    errorMessage = "Something went wrong confirming your subscription. Please try again in a moment."
+                }
                 return false
             }
         } catch {
