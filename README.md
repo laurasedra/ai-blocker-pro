@@ -36,8 +36,6 @@ ai-blocker-pro/
 | No account needed | ✓ | — |
 | Custom block rules | — | ✓ |
 | Allowlist domains | — | ✓ |
-| Auto-updated blocklist | — | ✓ |
-| Sync across devices | — | ✓ |
 
 ---
 
