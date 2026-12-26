@@ -39,21 +39,21 @@
   </nav>
 
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: June 2026</p>
+  <p class="updated">Last updated: December 2026</p>
 
-  <p>AI Blocker ("we", "our", or "us") is a Chrome browser extension that blocks AI tools and APIs. This policy explains what data we collect, how we use it, and what we never do.</p>
+  <p>AI Blocker ("we", "our", or "us") is a browser extension for Chrome and Safari, with an iPhone app, that blocks AI tools and APIs. This policy explains what data we collect, how we use it, and what we never do.</p>
 
   <h2>What we collect</h2>
   <p>We collect the minimum data necessary to operate the service:</p>
   <ul>
     <li><strong>Email address</strong> — when you create an account, used only for authentication and account management.</li>
-    <li><strong>Subscription status</strong> — whether your account is on the Free or Pro plan, managed via Stripe.</li>
-    <li><strong>Custom rules and allowlist</strong> — domains you choose to block or allow, stored locally in your browser via <code>chrome.storage.local</code>.</li>
+    <li><strong>Subscription status</strong> — whether your account is on the Free or Pro plan, managed via Stripe or Apple.</li>
+    <li><strong>Custom rules and allowlist</strong> — domains you choose to block or allow. They are stored in your browser via <code>chrome.storage.local</code>. While you have Pro, they are also saved to your account so they can sync to your other devices.</li>
   </ul>
 
   <h2>What we never collect</h2>
   <ul>
-    <li>Your browsing history or the URLs you visit</li>
+    <li>Your browsing history or the URLs you visit (only the domains you add to your own lists are saved)</li>
     <li>Which requests were blocked or allowed</li>
     <li>Any content from the pages you visit</li>
     <li>Your IP address, for tracking or analytics</li>
@@ -61,22 +61,22 @@
   </ul>
 
   <h2>Service providers and IP addresses</h2>
-  <p>We don't collect or store your IP address for tracking or analytics. When you interact with our service providers — Supabase for account management and Stripe for payments — those providers may process your IP address as part of delivering and securing their services, in line with their own privacy policies.</p>
+  <p>We don't collect or store your IP address for tracking or analytics. When you interact with our service providers — Supabase for account management and settings sync, and Stripe and Apple for payments — those providers may process your IP address as part of delivering and securing their services, in line with their own privacy policies.</p>
 
   <h2>How blocking works</h2>
-  <p>AI Blocker uses Chrome's built-in <code>declarativeNetRequest</code> API to block requests. This happens entirely within your browser — no request data is ever sent to our servers. We have no visibility into what gets blocked on your device.</p>
+  <p>AI Blocker uses your browser's built-in <code>declarativeNetRequest</code> API to block requests. This happens entirely within your browser — no request data is ever sent to our servers. We have no visibility into what gets blocked on your device. With Pro, the extension also downloads an updated list of AI services from our server a few times a day. That request identifies your account, so we can check that you have Pro. It contains nothing about the sites you visit.</p>
 
   <h2>Accounts and authentication</h2>
-  <p>Account creation is optional. The Free tier works with no account at all. If you create an account to access Pro features, your email and subscription status are stored securely via Supabase. We do not sell, rent, or share your account information with any third party.</p>
+  <p>Account creation is optional. The Free tier works with no account at all. If you create an account to access Pro features, your email, subscription status, custom block rules, and allowlist are stored via Supabase. We do not sell, rent, or share your account information with any third party.</p>
 
   <h2>Payments</h2>
-  <p>Pro subscriptions are processed by Stripe. We never see or store your credit card information. Stripe's privacy policy applies to all payment data: <a href="https://stripe.com/privacy" target="_blank">stripe.com/privacy</a>.</p>
+  <p>Pro subscriptions are processed by Stripe on the web and by Apple in the iPhone app. We never see or store your credit card information. Stripe's privacy policy applies to payments made on the web: <a href="https://stripe.com/privacy" target="_blank">stripe.com/privacy</a>.</p>
 
   <h2>Data storage</h2>
-  <p>Your custom block rules and allowlist are stored locally on your device using Chrome's storage API. Your account data (email, subscription status) is stored in our Supabase database hosted in the United States.</p>
+  <p>Your custom block rules and allowlist are stored on your device using the browser's storage API. With Pro, a copy is kept with your account data (email, subscription status) in our Supabase database hosted in the United States.</p>
 
   <h2>Data retention</h2>
-  <p>We retain your account data for as long as your account is active. You can request deletion of your account and all associated data at any time by emailing us.</p>
+  <p>We retain your account data, including synced rules, for as long as your account is active. If Pro ends, your synced rules stay in your account so they are there if you come back. Deleting your account deletes them from our database. You can delete your account in the iPhone app, or request deletion of your account and all associated data at any time by emailing us.</p>
 
   <h2>Children's privacy</h2>
   <p>AI Blocker is not directed at children under 13. We do not knowingly collect personal information from children under 13.</p>

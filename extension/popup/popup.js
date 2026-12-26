@@ -9,54 +9,76 @@ function showView(id) {
 // ── Init ─────────────────────────────────────────────────────────────────────
 async function init() {
   showView("view-loading");
-
-  // Give the native session bridge (Safari/iOS) a moment to run before we check
-  // status, so a signed-in-on-the-app user is recognized here. No-op on Chrome.
-  await msg("ADOPT_NATIVE_SESSION");
-
-  let status = await msg("GET_STATUS");
-  if (!status) {
-    console.warn("GET_STATUS returned nothing; defaulting to auth view");
-    status = { loggedIn: false };
-  }
-  const tierResult = await msg("REFRESH_TIER");
-  if (tierResult?.signedOut) {
-    showView("view-auth");
-    return;
-  }
-
-  if (!status.loggedIn) {
-    showView("view-auth");
-    return;
-  }
-
+  renderMain(await getStatus());
   showView("view-main");
-  renderMain(status);
+
+  // Then check the account, synced settings and blocklist. What changes shows
+  // up through the storage listener below.
+  await msg("REFRESH_ALL");
 }
+
+async function getStatus() {
+  const status = await msg("GET_STATUS");
+  if (status) return status;
+  // The background worker didn't answer, so show what is saved.
+  console.warn("GET_STATUS returned nothing; reading saved state");
+  const { enabled } = await chrome.storage.local.get("enabled");
+  return { enabled: enabled !== false, loggedIn: false };
+}
+
+let renderTimer;
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local") return;
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(async () => renderMain(await getStatus()), 50);
+});
 
 init();
 
 // ── Render main view ─────────────────────────────────────────────────────────
-function renderMain(status) {
-  const { enabled, tier, email, customRules = [], allowlist = [] } = status;
-
+function renderSwitch(enabled) {
   document.getElementById("main-toggle").checked = enabled;
   document.getElementById("status-dot").className = "dot" + (enabled ? "" : " off");
   document.getElementById("status-text").textContent = enabled ? "Blocking AI requests" : "Blocking paused";
-  document.getElementById("account-email").textContent = email || "—";
+}
 
+function show(id, visible, display = "block") {
+  document.getElementById(id).style.display = visible ? display : "none";
+}
+
+function renderMain(status) {
+  const { enabled, loggedIn, tier, email, customRules = [], allowlist = [] } = status;
+  const isPro = loggedIn && tier === "pro";
+
+  renderSwitch(enabled);
+
+  document.getElementById("account-email").textContent =
+    loggedIn ? email || "—" : "Blocking works without an account";
   const pill = document.getElementById("tier-pill");
-  pill.textContent = tier === "pro" ? "PRO" : "FREE";
-  pill.className = "tier-pill " + (tier === "pro" ? "tier-pro" : "tier-free");
+  pill.textContent = isPro ? "PRO" : "FREE";
+  pill.className = "tier-pill " + (isPro ? "tier-pro" : "tier-free");
 
-  const isPro = tier === "pro";
-  document.getElementById("pro-features").style.display = isPro ? "block" : "none";
-  document.getElementById("upgrade-banner").style.display = isPro ? "none" : "block";
+  show("tier-pill", loggedIn, "inline");
+  show("signin-btn", !loggedIn, "inline-block");
+  show("signout-btn", loggedIn, "inline");
+  show("pro-features", isPro);
+  show("upgrade-banner", loggedIn && !isPro);
 
   if (isPro) {
     renderTags("custom-list", customRules, "custom");
     renderTags("allow-list", allowlist, "allow");
+    renderFreshness(status);
   }
+}
+
+function renderFreshness({ remoteCount, blocklistCheckedAt, settingsSyncedAt, settingsSyncFailed }) {
+  const when = (t) => new Date(t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  document.getElementById("blocklist-info").textContent = blocklistCheckedAt
+    ? `Blocklist: ${remoteCount} extra ${remoteCount === 1 ? "site" : "sites"}, checked ${when(blocklistCheckedAt)}`
+    : "Blocklist: not checked yet";
+  document.getElementById("sync-info").textContent = settingsSyncFailed
+    ? "Settings: saved here, will sync later"
+    : settingsSyncedAt ? `Settings: synced ${when(settingsSyncedAt)}` : "Settings: not synced yet";
 }
 
 function renderTags(containerId, items, type) {
@@ -72,22 +94,23 @@ function renderTags(containerId, items, type) {
   items.forEach(domain => {
     const tag = document.createElement("span");
     tag.className = "tag" + (type === "allow" ? " allow" : "");
-    tag.innerHTML = `${domain} <button class="tag-x" data-domain="${domain}" data-type="${type}">×</button>`;
+    const remove = document.createElement("button");
+    remove.className = "tag-x";
+    remove.dataset.domain = domain;
+    remove.dataset.type = type;
+    remove.setAttribute("aria-label", `Remove ${domain}`);
+    remove.textContent = "×";
+    tag.append(domain, " ", remove);
     container.appendChild(tag);
   });
 }
 
 // ── Main toggle ──────────────────────────────────────────────────────────────
 document.getElementById("main-toggle").addEventListener("change", async (e) => {
-  let enabled = e.target.checked;
+  const enabled = e.target.checked;
   const res = await msg("SET_ENABLED", { value: enabled });
-  if (!res?.ok) {
-    // The change didn't go through, so put the switch back.
-    enabled = !enabled;
-    e.target.checked = enabled;
-  }
-  document.getElementById("status-dot").className = "dot" + (enabled ? "" : " off");
-  document.getElementById("status-text").textContent = enabled ? "Blocking AI requests" : "Blocking paused";
+  // If the change didn't go through, put the switch back.
+  renderSwitch(res?.ok ? enabled : !enabled);
 });
 
 // ── Custom rules ─────────────────────────────────────────────────────────────
@@ -96,8 +119,9 @@ document.getElementById("add-custom-btn").addEventListener("click", async () => 
   const domain = input.value.trim();
   if (!domain) return;
   const res = await msg("ADD_CUSTOM_RULE", { domain });
-  if (res.error === "pro_required") return showUpgradeNudge();
-  if (res.ok) { renderTags("custom-list", res.customRules, "custom"); input.value = ""; }
+  if (res?.error === "pro_required") return showUpgradeNudge();
+  document.getElementById("custom-error").textContent = res?.ok ? "" : res?.error || "Could not save. Try again.";
+  if (res?.ok) { renderTags("custom-list", res.customRules, "custom"); input.value = ""; }
 });
 
 document.getElementById("custom-input").addEventListener("keydown", e => {
@@ -110,8 +134,9 @@ document.getElementById("add-allow-btn").addEventListener("click", async () => {
   const domain = input.value.trim();
   if (!domain) return;
   const res = await msg("ADD_ALLOWLIST", { domain });
-  if (res.error === "pro_required") return showUpgradeNudge();
-  if (res.ok) { renderTags("allow-list", res.allowlist, "allow"); input.value = ""; }
+  if (res?.error === "pro_required") return showUpgradeNudge();
+  document.getElementById("allow-error").textContent = res?.ok ? "" : res?.error || "Could not save. Try again.";
+  if (res?.ok) { renderTags("allow-list", res.allowlist, "allow"); input.value = ""; }
 });
 
 document.getElementById("allow-input").addEventListener("keydown", e => {
@@ -124,10 +149,10 @@ document.addEventListener("click", async (e) => {
   const { domain, type } = e.target.dataset;
   if (type === "custom") {
     const res = await msg("REMOVE_CUSTOM_RULE", { domain });
-    if (res.ok) renderTags("custom-list", res.customRules, "custom");
+    if (res?.ok) renderTags("custom-list", res.customRules, "custom");
   } else {
     const res = await msg("REMOVE_ALLOWLIST", { domain });
-    if (res.ok) renderTags("allow-list", res.allowlist, "allow");
+    if (res?.ok) renderTags("allow-list", res.allowlist, "allow");
   }
 });
 
@@ -148,9 +173,8 @@ async function pollForUpgrade() {
   for (let i = 0; i < maxAttempts; i++) {
     await sleep(3000);
     const tierData = await msg("REFRESH_TIER");
-    if (tierData.tier === "pro") {
-      const status = await msg("GET_STATUS");
-      renderMain(status);
+    if (tierData?.tier === "pro") {
+      await msg("REFRESH_ALL");
       return;
     }
   }
@@ -159,8 +183,11 @@ async function pollForUpgrade() {
 // ── Sign out ─────────────────────────────────────────────────────────────────
 document.getElementById("signout-btn").addEventListener("click", async () => {
   await msg("SIGN_OUT");
-  showView("view-auth");
+  renderMain(await getStatus());
 });
+
+document.getElementById("signin-btn").addEventListener("click", () => showView("view-auth"));
+document.getElementById("auth-back-btn").addEventListener("click", () => showView("view-main"));
 
 // ── Auth form ────────────────────────────────────────────────────────────────
 let authMode = "signin"; // or "signup"
@@ -193,8 +220,8 @@ document.getElementById("auth-submit-btn").addEventListener("click", async () =>
   btn.disabled = false;
   btn.textContent = authMode === "signin" ? "Sign in" : "Create account";
 
-  if (!res.ok) {
-    errorEl.textContent = res.error || "Something went wrong.";
+  if (!res?.ok) {
+    errorEl.textContent = res?.error || "Something went wrong.";
     return;
   }
 
@@ -204,9 +231,9 @@ document.getElementById("auth-submit-btn").addEventListener("click", async () =>
     return;
   }
 
-  const status = await msg("GET_STATUS");
+  document.getElementById("auth-password").value = "";
+  renderMain(await getStatus());
   showView("view-main");
-  renderMain(status);
 });
 
 document.getElementById("auth-password").addEventListener("keydown", e => {

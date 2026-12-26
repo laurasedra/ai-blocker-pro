@@ -15,7 +15,7 @@ struct ProStatusView: View {
                 .foregroundStyle(.tint)
             Text("You're Pro")
                 .font(.largeTitle.weight(.bold))
-            Text("All Pro features are unlocked on your account.")
+            Text("All Pro features are unlocked, and your lists sync across your devices.")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

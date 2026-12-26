@@ -106,6 +106,9 @@
     .tag-x:hover { color: #555; }
     .empty-hint { font-size: 11px; color: #ccc; font-style: italic; }
 
+    .input-error:empty { display: none; }
+    .info-line { font-size: 12px; color: #666; line-height: 1.5; }
+
     /* ── Pro lock ── */
     .pro-lock {
       display: flex; align-items: center; gap: 6px;
@@ -175,7 +178,7 @@
 </head>
 <body>
 
-  <!-- ── Main view (logged in) ── -->
+  <!-- ── Main view ── -->
   <div id="view-main" class="view">
     <div class="header">
       <div class="logo">
@@ -196,6 +199,7 @@
     <div class="account-row">
       <span class="account-email" id="account-email">—</span>
       <span class="tier-pill" id="tier-pill">free</span>
+      <button class="btn btn-outline" id="signin-btn" style="display:none;">Sign in</button>
     </div>
 
     <!-- Pro features -->
@@ -206,6 +210,7 @@
           <input type="text" id="custom-input" placeholder="e.g. api.someai.com" />
           <button class="btn btn-dark" id="add-custom-btn">Block</button>
         </div>
+        <div class="form-error input-error" id="custom-error"></div>
         <div class="tag-list" id="custom-list"></div>
       </div>
 
@@ -215,14 +220,21 @@
           <input type="text" id="allow-input" placeholder="e.g. mysite.com" />
           <button class="btn btn-green" id="add-allow-btn">Allow</button>
         </div>
+        <div class="form-error input-error" id="allow-error"></div>
         <div class="tag-list" id="allow-list"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Kept up to date</div>
+        <p class="info-line" id="blocklist-info"></p>
+        <p class="info-line" id="sync-info"></p>
       </div>
     </div>
 
     <!-- Upgrade banner (shown to free users) -->
     <div id="upgrade-banner" class="upgrade-banner" style="display:none;">
       <h3>Upgrade to Pro — $4/mo</h3>
-      <p>Custom block rules and allowlist.</p>
+      <p>Custom block rules, allowlist, an auto-updated blocklist, and settings sync.</p>
       <button class="btn btn-dark btn-full" id="upgrade-btn">Upgrade to Pro →</button>
     </div>
 
@@ -239,6 +251,7 @@
         <div class="logo-icon">⊘</div>
         <span class="logo-text">AI Blocker</span>
       </div>
+      <button class="btn-ghost" id="auth-back-btn">Back</button>
     </div>
 
     <div class="auth-form">
