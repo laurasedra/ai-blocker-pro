@@ -271,31 +271,6 @@
     }
   },
   {
-    "id": 21,
-    "priority": 1,
-    "action": {
-      "type": "redirect",
-      "redirect": {
-        "transform": {
-          "queryTransform": {
-            "addOrReplaceParams": [
-              {
-                "key": "udm",
-                "value": "14"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "condition": {
-      "regexFilter": "^https?://(www\\.)?google\\.com/search\\?(?!.*[?&]udm=14)",
-      "resourceTypes": [
-        "main_frame"
-      ]
-    }
-  },
-  {
     "id": 22,
     "priority": 1,
     "action": {

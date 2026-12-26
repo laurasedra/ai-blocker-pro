@@ -15,7 +15,8 @@ ai-blocker-pro/
 │       └── popup.js
 ├── supabase/
 │   ├── migrations/
-│   │   └── 001_initial_schema.sql   
+│   │   ├── 001_initial_schema.sql
+│   │   └── 002_profiles_write_access.sql
 │   └── functions/
 │       ├── verify-subscription/     # checks JWT + returns tier
 │       ├── create-checkout/         # creates Stripe checkout session

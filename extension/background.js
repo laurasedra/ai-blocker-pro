@@ -19,15 +19,25 @@ const CONFIG = {
 
 const RULESET_ID = "ruleset_ai";
 
-// ─── Force-enable ruleset (Safari silently drops static rulesets) ─────────────
+// ─── Static ruleset ──────────────────────────────────────────────────────────
+async function setRulesetEnabled(enabled) {
+  await chrome.declarativeNetRequest.updateEnabledRulesets(
+    enabled
+      ? { enableRulesetIds: [RULESET_ID] }
+      : { disableRulesetIds: [RULESET_ID] }
+  );
+}
+
+// Match the ruleset to the saved on/off switch. Safari silently drops static
+// rulesets, and an extension update turns them back on, so check on every start.
 async function ensureRuleset() {
   try {
-    const enabled = await chrome.declarativeNetRequest.getEnabledRulesets();
-    if (!enabled.includes(RULESET_ID)) {
-      await chrome.declarativeNetRequest.updateEnabledRulesets({
-        enableRulesetIds: [RULESET_ID],
-      });
-      console.log("[AI Blocker] ruleset force-enabled");
+    const { enabled } = await chrome.storage.local.get("enabled");
+    const wanted = enabled !== false;
+    const active = await chrome.declarativeNetRequest.getEnabledRulesets();
+    if (active.includes(RULESET_ID) !== wanted) {
+      await setRulesetEnabled(wanted);
+      console.log("[AI Blocker] ruleset", wanted ? "enabled" : "disabled");
     }
   } catch (e) {
     console.error("[AI Blocker] ensureRuleset failed:", e);
@@ -247,12 +257,13 @@ async function getStatus() {
 // ─── Toggle ──────────────────────────────────────────────────────────────────
 
 async function setEnabled(enabled) {
-  await chrome.storage.local.set({ enabled });
-  if (enabled) {
-    await chrome.declarativeNetRequest.enableRulesets([RULESET_ID]);
-  } else {
-    await chrome.declarativeNetRequest.disableRulesets([RULESET_ID]);
+  try {
+    await setRulesetEnabled(enabled);
+  } catch (e) {
+    console.error("[AI Blocker] setEnabled failed:", e);
+    return { ok: false, error: "Could not change blocking" };
   }
+  await chrome.storage.local.set({ enabled });
   await syncDynamicRules();
   return { ok: true };
 }
