@@ -79,8 +79,13 @@ function renderTags(containerId, items, type) {
 
 // ── Main toggle ──────────────────────────────────────────────────────────────
 document.getElementById("main-toggle").addEventListener("change", async (e) => {
-  const enabled = e.target.checked;
-  await msg("SET_ENABLED", { value: enabled });
+  let enabled = e.target.checked;
+  const res = await msg("SET_ENABLED", { value: enabled });
+  if (!res?.ok) {
+    // The change didn't go through, so put the switch back.
+    enabled = !enabled;
+    e.target.checked = enabled;
+  }
   document.getElementById("status-dot").className = "dot" + (enabled ? "" : " off");
   document.getElementById("status-text").textContent = enabled ? "Blocking AI requests" : "Blocking paused";
 });

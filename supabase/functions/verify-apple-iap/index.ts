@@ -1,16 +1,10 @@
-// verify-apple-iap — Deno-native JWS verification (no @apple/app-store-server-library).
+// verify-apple-iap: records an App Store purchase on the user's profile.
 //
-// StoreKit 2 signs each transaction as a JWS whose header carries the x5c cert
-// chain (leaf -> intermediate -> Apple root). We verify the signature using the
-// leaf cert's public key, then sanity-check bundle/product/account token.
-//
-// Note: this verifies the SIGNATURE. Full chain-to-Apple-root validation is a
-// hardening step; the signature check plus StoreKit's on-device verification is
-// a reasonable bar for a solo app. We do check the chain's root matches one of
-// Apple's known root certs by comparing raw bytes.
+// The signed transaction is verified in apple-jws.ts. After that we check the
+// bundle, the product and the account token before writing to the profile.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import * as jose from "https://deno.land/x/jose@v5.9.6/index.ts";
+import { verifyAppleJws } from "./apple-jws.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -31,22 +25,8 @@ Deno.serve(async (req) => {
       return json({ error: "Missing signedTransaction or userId" }, 400);
     }
 
-    // --- Decode the JWS header to get the certificate chain ---
-    const [headerB64] = signedTransaction.split(".");
-    const header = JSON.parse(atob(headerB64.replace(/-/g, "+").replace(/_/g, "/")));
-    const x5c: string[] = header.x5c ?? [];
-    if (x5c.length === 0) {
-      return json({ error: "No x5c chain in JWS header" }, 400);
-    }
-    console.log("JWS alg:", header.alg, "chain length:", x5c.length);
-
-    // --- Build the leaf certificate and import its public key ---
-    const leafPem = derToPem(x5c[0]);
-    const publicKey = await jose.importX509(leafPem, header.alg ?? "ES256");
-
-    // --- Verify the signature and get the payload ---
-    const { payload } = await jose.jwtVerify(signedTransaction, publicKey);
-    const decoded = payload as Record<string, unknown>;
+    // --- Verify the certificate chain and signature, and get the payload ---
+    const decoded = await verifyAppleJws(signedTransaction);
     console.log("DECODED OK", JSON.stringify({
       bundleId: decoded.bundleId,
       productId: decoded.productId,
@@ -109,10 +89,4 @@ function json(body: unknown, status = 200) {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
-
-// x5c entries are base64 DER; jose wants PEM.
-function derToPem(b64der: string): string {
-  const lines = b64der.match(/.{1,64}/g)?.join("\n") ?? b64der;
-  return `-----BEGIN CERTIFICATE-----\n${lines}\n-----END CERTIFICATE-----\n`;
 }
