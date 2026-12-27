@@ -8,13 +8,19 @@ struct PaywallView: View {
     @EnvironmentObject var store: Store
     @Environment(\.dismiss) private var dismiss
 
-    private let benefits = [
+    private let benefits = Self.appBlockingBenefit + [
         "Detect new AI tools that aren't on the list",
         "Block any custom domain you want",
         "Allowlist domains that should never be blocked",
         "Auto-updated blocklist as new AI services launch",
         "Sync custom rules and allowlist across devices"
     ]
+
+    // Screen Time blocking needs iOS 16.
+    private static var appBlockingBenefit: [String] {
+        if #available(iOS 16.0, *) { return ["Block AI apps, not just websites"] }
+        return []
+    }
 
     @State private var selectedID = Store.yearlyID
 

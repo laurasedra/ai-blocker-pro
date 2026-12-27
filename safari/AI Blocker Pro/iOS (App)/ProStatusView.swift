@@ -11,35 +11,40 @@ struct ProStatusView: View {
     @State private var showManage = false
 
     var body: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(.tint)
-            Text("You're Pro")
-                .font(.largeTitle.weight(.bold))
-            Text("All Pro features are unlocked, and your lists sync across your devices.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
-            if let email = auth.email {
-                Text(email).font(.footnote).foregroundStyle(.secondary)
-            }
-            if store.hasAppStoreSubscription {
-                Button("Change or cancel plan") { showManage = true }
+        ScrollView {
+            VStack(spacing: 16) {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: 56))
+                    .foregroundStyle(.tint)
+                Text("You're Pro")
+                    .font(.largeTitle.weight(.bold))
+                Text("All Pro features are unlocked, and your lists sync across your devices.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal)
+                if let email = auth.email {
+                    Text(email).font(.footnote).foregroundStyle(.secondary)
+                }
+                if #available(iOS 16.0, *) {
+                    AppBlockingCard().padding(.top, 8)
+                }
+                if store.hasAppStoreSubscription {
+                    Button("Change or cancel plan") { showManage = true }
+                        .font(.footnote)
+                        .padding(.top, 8)
+                }
+                Button("Sign out") { auth.signOut() }
                     .font(.footnote)
                     .padding(.top, 8)
-            }
-            Button("Sign out") { auth.signOut() }
-                .font(.footnote)
-                .padding(.top, 8)
 
-            Button("Delete Account", role: .destructive) {
-                showDeleteConfirm = true
+                Button("Delete Account", role: .destructive) {
+                    showDeleteConfirm = true
+                }
+                .font(.footnote)
             }
-            .font(.footnote)
+            .padding()
         }
-        .padding()
         .manageSubscriptionsSheet(isPresented: $showManage)
         .alert("Delete your account?", isPresented: $showDeleteConfirm) {
             Button("Cancel", role: .cancel) {}
