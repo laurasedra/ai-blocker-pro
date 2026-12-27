@@ -17,7 +17,8 @@ serve(async (req) => {
   let event: Stripe.Event;
 
   try {
-    event = stripe.webhooks.constructEvent(
+    // Must be the async version: the sync one always throws on Deno.
+    event = await stripe.webhooks.constructEventAsync(
       body,
       signature!,
       Deno.env.get("STRIPE_WEBHOOK_SECRET")!
