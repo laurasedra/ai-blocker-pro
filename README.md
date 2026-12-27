@@ -52,7 +52,9 @@ In this order, so nobody is offered a plan that doesn't work yet:
 2. **Secrets:** `supabase secrets set STRIPE_PRICE_ID_YEARLY=price_... STRIPE_PRICE_ID_LIFETIME=price_...`
 3. **Database:** run `supabase/migrations/004_lifetime.sql`. The functions need its columns.
 4. **Functions:** deploy `create-checkout`, `stripe-webhook`, `verify-subscription` and `verify-apple-iap`. Use the same JWT setting each one has now. Stripe can't send a user token, so `stripe-webhook` needs `--no-verify-jwt`.
-5. **App Store Connect:** add `com.laurasedra.aiblockerpro.pro.yearly` to the existing subscription group, and `com.laurasedra.aiblockerpro.pro.lifetime` as a non-consumable. Attach both to version 1.2.
+   Also run `supabase/migrations/005_trial.sql`, and deploy `billing-portal` and `delete-account`.
+   In Stripe, turn on the **customer portal** (Settings → Billing), with cancelling allowed, and the **trial ending** reminder emails.
+5. **App Store Connect:** add `com.laurasedra.aiblockerpro.pro.yearly` to the existing subscription group, and `com.laurasedra.aiblockerpro.pro.lifetime` as a non-consumable. Attach both to version 1.2. On monthly and yearly, add an introductory offer: free, 3 days, new subscribers.
 6. **Test** a purchase of each, then submit iPhone 1.2 and extension 2.2.0.
 7. **Merge** to main when 2.2.0 is approved. That publishes the new prices on the site.
 

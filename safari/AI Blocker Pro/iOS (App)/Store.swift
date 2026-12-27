@@ -29,6 +29,9 @@ final class Store: ObservableObject {
 
     // Only the plans that exist in App Store Connect, in display order.
     @Published var products: [Product] = []
+    // Days of free trial this person can still have, by product. Set up in App
+    // Store Connect as an introductory offer; Apple applies it at purchase.
+    @Published var trialDays: [String: Int] = [:]
     // Whether Pro comes from an App Store subscription, which can be managed here.
     @Published var hasAppStoreSubscription: Bool = false
     @Published var isPro: Bool = false
@@ -56,6 +59,7 @@ final class Store: ObservableObject {
         do {
             let loaded = try await Product.products(for: Self.displayOrder)
             products = Self.displayOrder.compactMap { id in loaded.first { $0.id == id } }
+            trialDays = await availableTrials()
             if products.isEmpty {
                 errorMessage = "Couldn't load the plans. Please try again later."
             }
@@ -121,6 +125,22 @@ final class Store: ObservableObject {
         if !isPro && errorMessage == nil {
             errorMessage = "No purchase found for this account."
         }
+    }
+
+    private func availableTrials() async -> [String: Int] {
+        var days: [String: Int] = [:]
+        for product in products {
+            guard let subscription = product.subscription,
+                  let offer = subscription.introductoryOffer,
+                  offer.paymentMode == .freeTrial,
+                  await subscription.isEligibleForIntroOffer else { continue }
+            switch offer.period.unit {
+            case .day: days[product.id] = offer.period.value
+            case .week: days[product.id] = offer.period.value * 7
+            default: break
+            }
+        }
+        return days
     }
 
     func signedOut() {

@@ -41,7 +41,7 @@ serve(async (req) => {
     // Fetch profile
     const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("tier, stripe_lifetime, apple_lifetime, subscription_status, current_period_end, apple_subscription_status, apple_current_period_end, entitlement_source")
+      .select("tier, stripe_lifetime, apple_lifetime, subscription_status, current_period_end, apple_subscription_status, apple_current_period_end, apple_original_transaction_id, entitlement_source")
       .eq("id", user.id)
       .single();
 
@@ -57,7 +57,7 @@ serve(async (req) => {
     const now = new Date();
 
     const stripeActive =
-      profile.subscription_status === "active" &&
+      ["active", "trialing"].includes(profile.subscription_status) &&
       profile.current_period_end &&
       new Date(profile.current_period_end) > now;
 
@@ -73,6 +73,8 @@ serve(async (req) => {
       JSON.stringify({
         tier: isProActive ? "pro" : "free",
         lifetime,
+        // Same rule as in create-checkout.
+        trial_available: !isProActive && !profile.subscription_status && !profile.apple_original_transaction_id,
         source: profile.stripe_lifetime ? "stripe" : profile.apple_lifetime ? "apple" : stripeActive ? "stripe" : (appleActive ? "apple" : null),
         subscription_status: stripeActive
           ? profile.subscription_status

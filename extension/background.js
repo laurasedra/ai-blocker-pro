@@ -122,6 +122,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     SIGN_OUT:          () => signOut().then(sendResponse),
     REFRESH_TIER:      () => refreshTier().then(sendResponse),
     START_CHECKOUT:    () => startCheckout(msg.plan).then(sendResponse),
+    MANAGE_PLAN:       () => managePlan().then(sendResponse),
     SET_DETECT:        () => requirePro(sendResponse, () => setDetect(msg.value).then(sendResponse)),
     DISMISS_REVIEW:    () => chrome.storage.local.set({ reviewDismissed: true }).then(() => sendResponse({ ok: true })),
     ADD_CUSTOM_RULE:   () => requirePro(sendResponse, () => addCustomRule(msg.domain).then(sendResponse)),
@@ -381,13 +382,31 @@ async function signedOutTier() {
 // period we last saw.
 async function lastKnownTier() {
   const { tier, tierData } = await chrome.storage.local.get(["tier", "tierData"]);
-  if (tier === "pro" && new Date(tierData?.current_period_end) > new Date()) return { tier };
+  if (tier === "pro" && (tierData?.lifetime || new Date(tierData?.current_period_end) > new Date())) return { tier };
   await chrome.storage.local.set({ tier: "free" });
   await syncDynamicRules();
   return { tier: "free" };
 }
 
 // ─── Checkout ────────────────────────────────────────────────────────────────
+
+// Stripe's own page for cancelling, changing plan or updating a card.
+async function managePlan() {
+  const token = await getAccessToken().catch(() => null);
+  if (!token) return { ok: false, error: "Not signed in" };
+  try {
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/billing-portal`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+    });
+    const { url } = await res.json();
+    if (!url) throw new Error("no url");
+    await chrome.tabs.create({ url });
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Could not open your plan. Please try again, or email laurasedra9@gmail.com to cancel." };
+  }
+}
 
 async function startCheckout(plan = "monthly") {
   const token = await getAccessToken().catch(() => null);
@@ -401,6 +420,7 @@ async function startCheckout(plan = "monthly") {
     },
     body: JSON.stringify({
       plan,
+      trial: true, // the server decides who still has one
       success_url: `${CONFIG.SITE_URL}/success`,
       cancel_url: `${CONFIG.SITE_URL}/#pricing`,
     }),

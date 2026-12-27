@@ -6,6 +6,7 @@
 // profiles row cascades via "on delete cascade" already in the schema).
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import Stripe from "https://esm.sh/stripe@13.10.0?target=deno";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -36,6 +37,18 @@ Deno.serve(async (req) => {
 
     // Delete with the service role (required — clients can't delete auth.users).
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
+
+    // Stop web billing first. If that fails, keep the account, so nobody is
+    // charged for one they can no longer sign in to. Apple billing can only be
+    // cancelled by the person, in their Apple settings.
+    const { data: profile, error: profileError } = await admin
+      .from("profiles").select("stripe_customer_id").eq("id", user.id).maybeSingle();
+    if (profileError) throw profileError;
+    if (profile?.stripe_customer_id) {
+      const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2023-10-16" });
+      const subs = await stripe.subscriptions.list({ customer: profile.stripe_customer_id, limit: 100 });
+      for (const sub of subs.data) await stripe.subscriptions.cancel(sub.id);
+    }
 
     // profiles row cascades on delete (see: id references auth.users(id) on delete cascade)
     const { error: deleteError } = await admin.auth.admin.deleteUser(user.id);

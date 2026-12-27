@@ -26,6 +26,7 @@ async function getStatus() {
   return { enabled: enabled !== false, loggedIn: false };
 }
 
+let trialAvailable = false;
 let renderTimer;
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
@@ -67,6 +68,19 @@ function renderMain(status) {
   // Safari users get their review prompt from the iPhone app instead.
   const fromChrome = location.protocol === "chrome-extension:";
   show("review-card", fromChrome && !!status.firstUsedAt && !status.reviewDismissed, "flex");
+
+  trialAvailable = !!status.tierData?.trial_available;
+  renderTrialNote();
+
+  const plan = status.tierData || {};
+  const webPlan = isPro && plan.source === "stripe" && !plan.lifetime;
+  show("plan-section", webPlan);
+  if (webPlan) {
+    const end = new Date(plan.current_period_end)
+      .toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+    document.getElementById("plan-line").textContent =
+      plan.subscription_status === "trialing" ? `Your free trial ends on ${end}.` : `Your plan runs until ${end}, then renews unless you cancel.`;
+  }
 
   if (isPro) {
     document.getElementById("detect-toggle").checked = status.detectAI !== false;
@@ -116,6 +130,27 @@ document.getElementById("main-toggle").addEventListener("change", async (e) => {
   const res = await msg("SET_ENABLED", { value: enabled });
   // If the change didn't go through, put the switch back.
   renderSwitch(res?.ok ? enabled : !enabled);
+});
+
+// ── Free trial and plan ───────────────────────────────────────────────────────
+function renderTrialNote() {
+  const input = document.querySelector('input[name="plan"]:checked');
+  const price = input.closest("label").querySelector("b").textContent;
+  const trial = trialAvailable && input.value !== "lifetime";
+  document.getElementById("trial-note").textContent = trial
+    ? `Free for 3 days, then ${price} until you cancel. Cancel before it ends and you won't be charged.`
+    : "";
+  document.getElementById("upgrade-btn").textContent = trial ? "Start 3-day free trial →" : "Upgrade to Pro →";
+}
+for (const input of document.querySelectorAll('input[name="plan"]')) {
+  input.addEventListener("change", renderTrialNote);
+}
+
+document.getElementById("manage-btn").addEventListener("click", async () => {
+  const errorEl = document.getElementById("manage-error");
+  errorEl.textContent = "";
+  const res = await msg("MANAGE_PLAN");
+  if (res && !res.ok) errorEl.textContent = res.error;
 });
 
 document.getElementById("detect-toggle").addEventListener("change", async (e) => {
