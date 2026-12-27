@@ -2,4 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://aiblocker.netlify.app/</loc></url>
   <url><loc>https://aiblocker.netlify.app/privacy</loc></url>
+  <url><loc>https://aiblocker.netlify.app/block-chatgpt-iphone</loc></url>
+  <url><loc>https://aiblocker.netlify.app/block-ai-on-childs-iphone</loc></url>
+  <url><loc>https://aiblocker.netlify.app/turn-off-google-ai-overviews</loc></url>
+  <url><loc>https://aiblocker.netlify.app/ai-domains</loc></url>
 </urlset>
