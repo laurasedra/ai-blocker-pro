@@ -55,7 +55,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Upgrade to Pro")
                         .font(.headline)
-                    Text("Custom domains, allowlists, an auto-updated blocklist, and sync across your devices.")
+                    Text("Custom domains and allowlists.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     Button {
