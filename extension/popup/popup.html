@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AI Blocker</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -12,6 +13,12 @@
       font-size: 14px;
       background: #fff;
       color: #1a1a1a;
+    }
+
+    /* On iPhone the popup opens as a sheet as wide as the screen, so fill it.
+       Only Safari on iOS and iPadOS supports -webkit-touch-callout. */
+    @supports (-webkit-touch-callout: none) {
+      body { width: auto; min-width: 320px; }
     }
 
     /* ── Layout views ── */
