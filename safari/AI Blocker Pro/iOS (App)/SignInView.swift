@@ -5,17 +5,22 @@ struct SignInView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var email = ""
     @State private var password = ""
-    @State private var isSignUp = false
+    @State private var isSignUp: Bool
+    private let message: String
+
+    init(startWithSignUp: Bool = false,
+         message: String = "You only need an account for Pro. The free blocker works without one.") {
+        _isSignUp = State(initialValue: startWithSignUp)
+        self.message = message
+    }
 
     var body: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: "hand.raised.slash.fill")
-                .font(.system(size: 48, weight: .medium))
-                .foregroundStyle(.tint)
+            AppMark()
             Text(isSignUp ? "Create your account" : "Sign in")
                 .font(.title2.weight(.bold))
-            Text("You only need an account for Pro. The free blocker works without one.")
+            Text(message)
                 .font(.footnote).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).padding(.horizontal)
 
@@ -24,11 +29,11 @@ struct SignInView: View {
                     .textContentType(.emailAddress).keyboardType(.emailAddress)
                     .textInputAutocapitalization(.never).autocorrectionDisabled()
                     .padding(12)
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+                    .cardBackground(cornerRadius: 10)
                 SecureField("Password", text: $password)
                     .textContentType(isSignUp ? .newPassword : .password)
                     .padding(12)
-                    .background(.quaternary, in: RoundedRectangle(cornerRadius: 10))
+                    .cardBackground(cornerRadius: 10)
             }
             .padding(.horizontal)
 

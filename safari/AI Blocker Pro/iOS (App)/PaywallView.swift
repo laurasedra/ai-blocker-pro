@@ -16,7 +16,13 @@ struct PaywallView: View {
         "Sync custom rules and allowlist across devices"
     ]
 
+    // What to carry on with once the person has signed in.
+    private enum Pending { case purchase, restore }
+
     @State private var selectedID = Store.yearlyID
+    @State private var pending: Pending?
+    @State private var showSignIn = false
+    @State private var isBusy = false
 
     var body: some View {
         ScrollView {
@@ -54,7 +60,7 @@ struct PaywallView: View {
                     }
                 }
                 .padding(20)
-                .background(.quaternary, in: RoundedRectangle(cornerRadius: 16))
+                .cardBackground()
                 .padding(.horizontal)
 
                 if let error = store.errorMessage {
@@ -73,14 +79,10 @@ struct PaywallView: View {
                 .padding(.horizontal)
 
                 Button {
-                    guard let product = selected, let uid = auth.userId else { return }
-                    Task {
-                        await store.purchase(product, accountUUID: uid)
-                        if store.isPro { dismiss() }
-                    }
+                    start(.purchase)
                 } label: {
                     HStack {
-                        if store.isLoading { ProgressView().tint(.white) }
+                        if store.isLoading || isBusy { ProgressView().tint(.white) }
                         Text(buttonLabel).fontWeight(.semibold)
                     }
                     .frame(maxWidth: .infinity)
@@ -88,7 +90,7 @@ struct PaywallView: View {
                     .background(.tint, in: RoundedRectangle(cornerRadius: 14))
                     .foregroundStyle(.white)
                 }
-                .disabled(selected == nil || store.isLoading)
+                .disabled(selected == nil || store.isLoading || isBusy)
                 .padding(.horizontal)
 
                 Text(terms)
@@ -98,13 +100,8 @@ struct PaywallView: View {
                     .padding(.horizontal)
 
                 HStack(spacing: 16) {
-                    Button("Restore purchases") {
-                        guard let uid = auth.userId else { return }
-                        Task {
-                            await store.restore(accountUUID: uid, accessToken: await auth.validAccessToken())
-                            if store.isPro { dismiss() }
-                        }
-                    }
+                    Button("Restore purchases") { start(.restore) }
+                        .disabled(store.isLoading || isBusy)
                     Link("Terms", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
                     Link("Privacy", destination: URL(string: "https://aiblocker.netlify.app/privacy")!)
                 }
@@ -116,6 +113,53 @@ struct PaywallView: View {
             }
         }
         .task { await store.loadProducts() }
+        .onChange(of: auth.isSignedIn) { signedIn in
+            if signedIn { showSignIn = false }
+        }
+        // Carry on only once the sign-in sheet has closed.
+        .sheet(isPresented: $showSignIn, onDismiss: continueAfterSignIn) {
+            SignInView(startWithSignUp: pending == .purchase,
+                       message: "Pro is saved to your account, so it also works in Chrome and Safari on your computer.")
+                .environmentObject(auth)
+        }
+    }
+
+    // Anyone can look at the plans. An account is only needed to buy or restore.
+    private func start(_ action: Pending) {
+        guard let uid = auth.userId else {
+            pending = action
+            auth.errorMessage = nil
+            showSignIn = true
+            return
+        }
+        Task { await run(action, uid: uid) }
+    }
+
+    private func continueAfterSignIn() {
+        let action = pending
+        pending = nil
+        guard let action, let uid = auth.userId else { return }
+        Task {
+            isBusy = true
+            defer { isBusy = false }
+            // The account may already have Pro, so check before charging.
+            store.errorMessage = nil
+            await store.refreshEntitlement(accountUUID: uid, accessToken: await auth.validAccessToken())
+            if store.isPro { dismiss(); return }
+            guard store.errorMessage == nil else { return }
+            await run(action, uid: uid)
+        }
+    }
+
+    private func run(_ action: Pending, uid: String) async {
+        switch action {
+        case .purchase:
+            guard let product = selected else { return }
+            await store.purchase(product, accountUUID: uid)
+        case .restore:
+            await store.restore(accountUUID: uid, accessToken: await auth.validAccessToken())
+        }
+        if store.isPro { dismiss() }
     }
 
     private var selected: Product? {
@@ -138,7 +182,7 @@ struct PaywallView: View {
                 Text(price(of: product))
             }
             .padding(14)
-            .background(.quaternary, in: RoundedRectangle(cornerRadius: 12))
+            .cardBackground(cornerRadius: 12)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
