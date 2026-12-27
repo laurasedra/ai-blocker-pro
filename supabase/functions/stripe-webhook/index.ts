@@ -37,10 +37,24 @@ serve(async (req) => {
       .from("profiles")
       .update(updates)
       .eq("stripe_customer_id", customerId);
-    if (error) console.error("Profile update error:", error);
+    if (error) throw new Error(`Profile update failed: ${error.message}`);
   }
 
-  // Lifetime access must not be lost, so on an error answer 500 and Stripe retries.
+  // Events arrive in the webhook's own API version, where the renewal date has
+  // moved. Asking Stripe gives the shape this code was written for, and the
+  // current state even when events arrive out of order.
+  async function syncSubscription(id: string) {
+    const sub = await stripe.subscriptions.retrieve(id);
+    const isActive = sub.status === "active" || sub.status === "trialing";
+    await updateProfile(sub.customer as string, {
+      tier: isActive ? "pro" : "free",
+      subscription_status: sub.status,
+      subscription_id: sub.id,
+      current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
+    });
+  }
+
+  // Nobody should pay and not get Pro, so on an error answer 500 and Stripe retries.
   async function setLifetime(column: string, value: string, updates: Record<string, unknown>) {
     const { data, error } = await supabase
       .from("profiles").update(updates).eq(column, value).select("id");
@@ -77,14 +91,7 @@ serve(async (req) => {
 
     case "customer.subscription.created":
     case "customer.subscription.updated": {
-      const sub = event.data.object as Stripe.Subscription;
-      const isActive = sub.status === "active" || sub.status === "trialing";
-      await updateProfile(sub.customer as string, {
-        tier: isActive ? "pro" : "free",
-        subscription_status: sub.status,
-        subscription_id: sub.id,
-        current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
-      });
+      await syncSubscription((event.data.object as Stripe.Subscription).id);
       break;
     }
 
@@ -108,15 +115,11 @@ serve(async (req) => {
     }
 
     case "invoice.payment_succeeded": {
-      const invoice = event.data.object as Stripe.Invoice;
-      if (invoice.subscription) {
-        const sub = await stripe.subscriptions.retrieve(invoice.subscription as string);
-        await updateProfile(invoice.customer as string, {
-          tier: "pro",
-          subscription_status: "active",
-          current_period_end: new Date(sub.current_period_end * 1000).toISOString(),
-        });
-      }
+      // Newer API versions moved the subscription under "parent".
+      // deno-lint-ignore no-explicit-any
+      const invoice = event.data.object as any;
+      const id = invoice.subscription ?? invoice.parent?.subscription_details?.subscription;
+      if (id) await syncSubscription(id);
       break;
     }
 
