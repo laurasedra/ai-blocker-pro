@@ -1,11 +1,12 @@
 {
   "manifest_version": 3,
   "name": "AI Blocker",
-  "version": "2.0.2",
+  "version": "2.1.0",
   "description": "Block AI tools and APIs across the web. Free forever, Pro for power users.",
   "permissions": [
     "declarativeNetRequest",
     "storage",
+    "alarms",
     "webNavigation",
     "nativeMessaging"
   ],

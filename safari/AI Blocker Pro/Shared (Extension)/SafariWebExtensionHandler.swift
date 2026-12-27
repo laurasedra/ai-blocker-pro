@@ -4,6 +4,8 @@ import os.log
 // Bridges the Safari web extension's JavaScript to native storage.
 // The extension sends { type: "GET_SESSION" } via browser.runtime.sendNativeMessage
 // and receives the session the container app saved into the shared App Group.
+// After renewing that session it sends { type: "SAVE_SESSION", ... } so the
+// saved copy stays usable.
 
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
 
@@ -28,6 +30,13 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 } else {
                     responsePayload = ["session": NSNull()]
                 }
+            case "SAVE_SESSION":
+                let saved = SharedSession.renew(
+                    previousAccessToken: dict["previousAccessToken"] as? String,
+                    accessToken: dict["accessToken"] as? String,
+                    refreshToken: dict["refreshToken"] as? String
+                )
+                responsePayload = ["ok": saved]
             default:
                 responsePayload = ["error": "Unknown message type: \(type)"]
             }
