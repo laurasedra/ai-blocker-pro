@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /success
+Disallow: /reset
+Disallow: /confirmed
+Sitemap: https://aiblocker.netlify.app/sitemap.xml
