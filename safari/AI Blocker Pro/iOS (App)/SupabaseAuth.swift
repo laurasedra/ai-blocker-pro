@@ -13,6 +13,17 @@ final class SupabaseAuth: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
 
+    // Stay signed in after the app is closed.
+    init() {
+        guard let saved = SharedSession.load() else { return }
+        accessToken = saved.accessToken
+        userId = saved.userId
+        email = saved.email
+        isSignedIn = true
+        // Renew it if it has expired. This also notices a deleted account.
+        Task { _ = await validAccessToken() }
+    }
+
     func signIn(email: String, password: String) async {
         await authRequest(path: "/auth/v1/token?grant_type=password",
                           body: ["email": email, "password": password])
@@ -33,13 +44,16 @@ final class SupabaseAuth: ObservableObject {
     // account from within the app. Calls the delete-account Edge Function,
     // which removes the auth.users row (profiles cascades via foreign key).
     func deleteAccount() async -> Bool {
-        guard let tok = accessToken else {
-            errorMessage = "Not signed in."
-            return false
-        }
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
+
+        guard let tok = await validAccessToken() else {
+            errorMessage = isSignedIn
+                ? "Couldn't reach the server. Please try again."
+                : "Please sign in again."
+            return false
+        }
 
         guard let url = URL(string: supabaseURL + "/functions/v1/delete-account") else {
             errorMessage = "Invalid URL"
@@ -69,6 +83,60 @@ final class SupabaseAuth: ObservableObject {
             errorMessage = error.localizedDescription
             return false
         }
+    }
+
+    // Access tokens last an hour. The Safari extension may have renewed the
+    // shared one already, so read that first. Returns nil if the session has
+    // ended (and signs out) or the server can't be reached.
+    @MainActor
+    private func validAccessToken() async -> String? {
+        guard let saved = SharedSession.load() else { return nil }
+        accessToken = saved.accessToken
+        if let expiry = Self.expiry(of: saved.accessToken), expiry > Date().addingTimeInterval(60) {
+            return saved.accessToken
+        }
+
+        guard let refreshToken = saved.refreshToken, !refreshToken.isEmpty,
+              let url = URL(string: supabaseURL + "/auth/v1/token?grant_type=refresh_token") else { return nil }
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        request.httpBody = try? JSONSerialization.data(withJSONObject: ["refresh_token": refreshToken])
+
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let http = response as? HTTPURLResponse else { return nil }
+
+        // The user signed out or in again, or the extension renewed it, while we waited.
+        guard let current = SharedSession.load() else { return nil }
+        if current.accessToken != saved.accessToken {
+            accessToken = current.accessToken
+            return current.accessToken
+        }
+
+        if http.statusCode == 400 || http.statusCode == 403 {
+            signOut()
+            return nil
+        }
+        guard http.statusCode == 200,
+              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let newToken = json["access_token"] as? String,
+              let newRefresh = json["refresh_token"] as? String else { return nil }
+        _ = SharedSession.renew(previousAccessToken: saved.accessToken, accessToken: newToken, refreshToken: newRefresh)
+        accessToken = newToken
+        return newToken
+    }
+
+    // The "exp" time inside a JWT.
+    private static func expiry(of token: String) -> Date? {
+        let parts = token.split(separator: ".")
+        guard parts.count == 3 else { return nil }
+        var payload = parts[1].replacingOccurrences(of: "-", with: "+").replacingOccurrences(of: "_", with: "/")
+        payload += String(repeating: "=", count: (4 - payload.count % 4) % 4)
+        guard let data = Data(base64Encoded: payload),
+              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+              let exp = json["exp"] as? Double else { return nil }
+        return Date(timeIntervalSince1970: exp)
     }
 
     private func authRequest(path: String, body: [String: String]) async {
