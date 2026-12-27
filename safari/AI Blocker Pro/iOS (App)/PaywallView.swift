@@ -178,10 +178,14 @@ struct PaywallView: View {
 
     private var buttonLabel: String {
         guard let product = selected else { return store.isLoading ? "Loading…" : "Plans unavailable" }
+        if let days = store.trialDays[product.id] { return "Start \(days)-day free trial" }
         return product.id == Store.lifetimeID ? "Buy for \(price(of: product))" : "Subscribe for \(price(of: product))"
     }
 
     private var terms: String {
+        if let product = selected, let days = store.trialDays[product.id] {
+            return "Free for \(days) days, then \(price(of: product)) until you cancel. Cancel in Settings at least 24 hours before the trial ends and you won't be charged."
+        }
         switch selected?.id {
         case Store.lifetimeID: return "One payment. No renewals."
         case Store.yearlyID: return "Renews every year until you cancel. Cancel anytime in Settings."

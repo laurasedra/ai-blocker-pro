@@ -52,7 +52,7 @@ struct ProStatusView: View {
                 Task { await auth.deleteAccount() }
             }
         } message: {
-            Text("This permanently deletes your account and your Pro access, including lifetime. It doesn't stop App Store billing, so cancel your plan first. This can't be undone.")
+            Text("This permanently deletes your account and your Pro access, including lifetime. It cancels a plan bought on the web. It doesn't stop App Store billing, so cancel your plan first. This can't be undone.")
         }
     }
 }
