@@ -3,8 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI Blocker — Block AI tools across the web</title>
-  <meta name="description" content="A Chrome extension that blocks AI APIs and tools across every website. Free forever, Pro for power users." />
+  <title>AI Blocker: turn off Google AI Overviews and block AI chatbots</title>
+  <meta name="description" content="Get Google results without AI Overviews, and block ChatGPT, Gemini, Copilot and other AI tools. Free for Chrome and iPhone. No account needed." />
+  <link rel="canonical" href="https://aiblocker.netlify.app/" />
+  <link rel="icon" href="/icon.png" />
+  <meta name="apple-itunes-app" content="app-id=6786080179" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://aiblocker.netlify.app/" />
+  <meta property="og:title" content="AI Blocker: the web without the AI" />
+  <meta property="og:description" content="Google results without AI Overviews. No chatbots. Free for Chrome and iPhone." />
+  <meta property="og:image" content="https://aiblocker.netlify.app/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -43,12 +52,16 @@
     .nav-links { display: flex; align-items: center; gap: 24px; }
     .nav-links a { color: var(--gray-500); text-decoration: none; font-size: 14px; }
     .nav-links a:hover { color: var(--black); }
+    .nav-links a.btn-nav, .nav-links a.btn-nav:hover { color: #fff; }
     .btn-nav {
       height: 36px; padding: 0 16px; background: var(--black); color: #fff;
       border: none; border-radius: 8px; font-size: 14px; font-weight: 500;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center;
     }
     .btn-nav:hover { background: #333; }
+
+    .btn-nav { white-space: nowrap; }
+    @media (max-width: 560px) { .nav-links a:not(.btn-nav) { display: none; } }
 
     /* ── Hero ── */
     .hero {
@@ -184,12 +197,12 @@
 
   <!-- Hero -->
   <section class="hero">
-    <div class="hero-badge">🚫 Block AI everywhere</div>
-    <h1>Take back control of your browser</h1>
-    <p>AI Blocker stops AI APIs and tools from running on any website — silently, automatically, with no setup.</p>
+    <div class="hero-badge">Free for Chrome and iPhone</div>
+    <h1>Use the web without the AI</h1>
+    <p>Get plain Google results instead of AI Overviews, and block ChatGPT, Gemini, Copilot and other AI tools. The Chrome extension needs no account.</p>
     <div class="hero-buttons">
-      <a href="https://chromewebstore.google.com/detail/ai-blocker/pmfjiafojlipkmdhicifiggfghjenghb" target="_blank" rel="noopener" class="btn-primary">Add to Chrome — it's free →</a>
-      <a href="#features" class="btn-secondary">See what it blocks</a>
+      <a href="https://chromewebstore.google.com/detail/ai-blocker/pmfjiafojlipkmdhicifiggfghjenghb" target="_blank" rel="noopener" class="btn-primary">Add to Chrome, free →</a>
+      <a href="https://apps.apple.com/us/app/ai-blocker-pro/id6786080179" target="_blank" rel="noopener" class="btn-secondary">Get it for iPhone</a>
     </div>
 
     <!-- Extension preview mockup -->
@@ -215,8 +228,8 @@
   <!-- What gets blocked -->
   <section class="section" id="features">
     <div class="section-center">
-      <h2>20+ AI endpoints blocked out of the box</h2>
-      <p class="section-sub">Every major AI API and chat interface, blocked the moment you install it.</p>
+      <h2>20+ AI sites and services blocked from the start</h2>
+      <p class="section-sub">Plus Google AI Overviews and AI Mode. Searches on google.com open as plain web results.</p>
     </div>
     <div class="blocked-grid">
       <div class="blocked-pill">api.openai.com</div>
@@ -237,8 +250,8 @@
     <div class="features-grid">
       <div class="feature-card">
         <div class="feature-icon">⚡</div>
-        <h3>Instant, no-config</h3>
-        <p>Works the moment you install it. No sign-in required for the free tier.</p>
+        <h3>Nothing to configure</h3>
+        <p>In Chrome it works as soon as you install it. On iPhone, turn it on once in Safari settings.</p>
       </div>
       <div class="feature-card">
         <div class="feature-icon">🎛️</div>
@@ -270,7 +283,8 @@
         <div class="pricing-price">$0</div>
         <div class="pricing-desc">Forever, no credit card</div>
         <ul class="pricing-features">
-          <li>20 AI endpoints blocked</li>
+          <li>20+ AI sites and services blocked</li>
+          <li>Google results without AI Overviews</li>
           <li>On/off toggle</li>
           <li>Works immediately on install</li>
         </ul>
@@ -296,6 +310,7 @@
   <footer>
     <p>© 2026 AI Blocker. Made by Laura</p>
     <div class="footer-links">
+      <a href="https://apps.apple.com/us/app/ai-blocker-pro/id6786080179" target="_blank" rel="noopener">iPhone app</a>
       <a href="/privacy">Privacy</a>
       <a href="mailto:laurasedra9@gmail.com">Support</a>
     </div>
