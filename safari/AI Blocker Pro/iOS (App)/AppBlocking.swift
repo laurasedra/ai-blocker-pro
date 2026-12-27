@@ -105,7 +105,7 @@ struct AppBlockingCard: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
-        .background(.quaternary, in: RoundedRectangle(cornerRadius: 16))
+        .cardBackground()
         .familyActivityPicker(isPresented: $showPicker, selection: $draft)
         .onChange(of: showPicker) { open in
             // Apply once the list closes, not on every tap in it.
@@ -146,7 +146,7 @@ struct AppBlockingOffSwitch: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(20)
-            .background(.quaternary, in: RoundedRectangle(cornerRadius: 16))
+            .cardBackground()
             .padding(.horizontal)
         }
     }
