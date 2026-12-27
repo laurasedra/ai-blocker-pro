@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SignInView: View {
     @EnvironmentObject var auth: SupabaseAuth
+    @Environment(\.dismiss) private var dismiss
     @State private var email = ""
     @State private var password = ""
     @State private var isSignUp = false
@@ -14,7 +15,7 @@ struct SignInView: View {
                 .foregroundStyle(.tint)
             Text(isSignUp ? "Create your account" : "Sign in")
                 .font(.title2.weight(.bold))
-            Text("Sign in to manage your subscription and sync Pro across your devices.")
+            Text("You only need an account for Pro. The free blocker works without one.")
                 .font(.footnote).foregroundStyle(.secondary)
                 .multilineTextAlignment(.center).padding(.horizontal)
 
@@ -59,6 +60,7 @@ struct SignInView: View {
                 Text(isSignUp ? "Already have an account? Sign in"
                               : "New here? Create an account").font(.footnote)
             }
+            Button("Not now") { dismiss() }.font(.footnote)
             Spacer()
         }
         .padding()

@@ -121,7 +121,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     SIGN_UP:           () => signUp(msg.email, msg.password).then(sendResponse),
     SIGN_OUT:          () => signOut().then(sendResponse),
     REFRESH_TIER:      () => refreshTier().then(sendResponse),
-    START_CHECKOUT:    () => startCheckout().then(sendResponse),
+    START_CHECKOUT:    () => startCheckout(msg.plan).then(sendResponse),
+    SET_DETECT:        () => requirePro(sendResponse, () => setDetect(msg.value).then(sendResponse)),
+    DISMISS_REVIEW:    () => chrome.storage.local.set({ reviewDismissed: true }).then(() => sendResponse({ ok: true })),
     ADD_CUSTOM_RULE:   () => requirePro(sendResponse, () => addCustomRule(msg.domain).then(sendResponse)),
     REMOVE_CUSTOM_RULE:() => removeCustomRule(msg.domain).then(sendResponse),
     ADD_ALLOWLIST:     () => requirePro(sendResponse, () => addAllowlist(msg.domain).then(sendResponse)),
@@ -387,7 +389,7 @@ async function lastKnownTier() {
 
 // ─── Checkout ────────────────────────────────────────────────────────────────
 
-async function startCheckout() {
+async function startCheckout(plan = "monthly") {
   const token = await getAccessToken().catch(() => null);
   if (!token) return { ok: false, error: "Not signed in" };
 
@@ -398,13 +400,15 @@ async function startCheckout() {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
+      plan,
       success_url: `${CONFIG.SITE_URL}/success`,
       cancel_url: `${CONFIG.SITE_URL}/#pricing`,
     }),
   });
 
-  const data = await res.json();
-  if (!res.ok || !data.url) return { ok: false, error: "Could not create checkout" };
+  const data = await res.json().catch(() => ({}));
+  if (data.error === "already_pro") return { ok: false, error: "This account already has Pro. Close and reopen this window." };
+  if (!res.ok || !data.url) return { ok: false, error: "Could not open checkout. Please try again." };
 
   // Open Stripe checkout in a new tab
   await chrome.tabs.create({ url: data.url });
@@ -427,12 +431,14 @@ async function requirePro(sendResponse, fn) {
 async function getStatus() {
   const data = await chrome.storage.local.get([
     "enabled", "customRules", "allowlist", "blockedCount", "session", "tier", "tierData",
-    "remoteBlocklist", "blocklistCheckedAt", "settingsSyncedAt", "settingsSyncFailed"
+    "remoteBlocklist", "blocklistCheckedAt", "settingsSyncedAt", "settingsSyncFailed",
+    "detectAI", "firstUsedAt", "reviewDismissed"
   ]);
   const { session, remoteBlocklist = [], ...status } = data;
   return {
     ...status,
     enabled: data.enabled !== false,
+    detectAI: data.detectAI !== false,
     loggedIn: !!session?.access_token,
     email: data.tierData?.email || session?.user?.email || null,
     remoteCount: remoteBlocklist.length,
@@ -453,9 +459,29 @@ async function setEnabled(enabled) {
   return { ok: true };
 }
 
+async function setDetect(detectAI) {
+  await chrome.storage.local.set({ detectAI });
+  await syncDynamicRules();
+  return { ok: true };
+}
+
 // ─── Rules sync ──────────────────────────────────────────────────────────────
 
+const DETECT_RULE_ID = 100000; // well above the ids used for site rules
 const RESOURCE_TYPES = ["xmlhttprequest", "main_frame", "sub_frame"];
+
+// AI detection (Pro). Addresses that AI services share, whatever site they are
+// on. The browser matches these itself, so we still never see what is visited.
+// Keep them specific: a loose pattern breaks ordinary sites.
+const AI_REQUEST_PATTERNS = [
+  "/chat/completions",         // OpenAI format, copied by most AI services
+  "/v1/completions",
+  "/v1/embeddings",
+  "/v1/images/generations",
+  "/openai/deployments/",      // Azure OpenAI
+  ":generateContent",          // Gemini and Vertex AI
+  ":streamGenerateContent",
+];
 
 // One update at a time, so two callers can't add the same rule ids.
 let rulesTail = Promise.resolve();
@@ -467,8 +493,8 @@ function syncDynamicRules() {
 }
 
 async function applyDynamicRules() {
-  const { enabled, customRules = [], allowlist = [], remoteBlocklist = [], tier } =
-    await chrome.storage.local.get(["enabled", "customRules", "allowlist", "remoteBlocklist", "tier"]);
+  const { enabled, customRules = [], allowlist = [], remoteBlocklist = [], tier, detectAI } =
+    await chrome.storage.local.get(["enabled", "customRules", "allowlist", "remoteBlocklist", "tier", "detectAI"]);
 
   const addRules = [];
   const add = (domain, type, priority) => addRules.push({
@@ -486,10 +512,26 @@ async function applyDynamicRules() {
   }
 
   const existing = await chrome.declarativeNetRequest.getDynamicRules();
-  if (!existing.length && !addRules.length) return;
-  await chrome.declarativeNetRequest.updateDynamicRules({
+  if (existing.length || addRules.length) await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: existing.map((r) => r.id),
     addRules,
+  });
+
+  // Added separately, so a browser that refuses these keeps the rules above.
+  if (enabled === false || tier !== "pro" || detectAI === false) return;
+  const allowedSites = allowlist.filter(isDomain);
+  await chrome.declarativeNetRequest.updateDynamicRules({
+    addRules: AI_REQUEST_PATTERNS.map((urlFilter, i) => ({
+      id: DETECT_RULE_ID + i,
+      priority: 1,
+      action: { type: "block" },
+      condition: {
+        urlFilter,
+        resourceTypes: ["xmlhttprequest"],
+        // An allowed site may also use AI that is hosted elsewhere.
+        ...(allowedSites.length ? { excludedInitiatorDomains: allowedSites } : {}),
+      },
+    })),
   });
 }
 
@@ -712,15 +754,30 @@ async function redirectGoogleAI(details) {
   if (udm === WEB_UDM) return;
 
   // Act on AI Mode (udm=50) AND on normal searches that would show an
-  // AI Overview (no udm, or any udm other than 14). Safari's declarativeNetRequest
+  // AI Overview (no udm). Leave Images, Videos, Shopping, News and the other
+  // tabs alone: those use their own udm or tbm value. Safari's declarativeNetRequest
   // queryTransform redirect (rules.json rule 21) is silently ignored, so we do the
   // udm=14 rewrite here in the worker via webNavigation instead.
+
+  const otherTab = (udm && udm !== AI_MODE_UDM) || (!udm && url.searchParams.get("tbm"));
+  if (otherTab) return;
 
   const { enabled } = await chrome.storage.local.get("enabled");
   if (enabled === false) return;
 
   url.searchParams.set("udm", WEB_UDM);
   chrome.tabs.update(details.tabId, { url: url.toString() });
+  noteFirstUse();
+}
+
+// The first time the blocker does something the user can see. The popup (Chrome)
+// and the iPhone app ask for a review after this, not before. Only the fact that
+// it happened is kept, not the search.
+async function noteFirstUse() {
+  const { firstUsedAt } = await chrome.storage.local.get("firstUsedAt");
+  if (firstUsedAt) return;
+  await chrome.storage.local.set({ firstUsedAt: Date.now() });
+  await sendNative({ type: "FIRST_USE" }).catch(() => {});
 }
 
 const AI_MODE_FILTER = { url: [{ pathPrefix: "/search" }] };

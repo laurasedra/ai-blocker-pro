@@ -40,7 +40,41 @@ serve(async (req) => {
     if (error) console.error("Profile update error:", error);
   }
 
+  // Lifetime access must not be lost, so on an error answer 500 and Stripe retries.
+  async function setLifetime(column: string, value: string, updates: Record<string, unknown>) {
+    const { data, error } = await supabase
+      .from("profiles").update(updates).eq(column, value).select("id");
+    if (error) throw new Error(`Lifetime update failed: ${error.message}`);
+    return data.length;
+  }
+
+  try {
   switch (event.type) {
+    // One-time lifetime purchase. Subscriptions are handled by their own events.
+    case "checkout.session.completed": {
+      const session = event.data.object as Stripe.Checkout.Session;
+      const userId = session.metadata?.supabase_user_id;
+      if (session.mode !== "payment" || session.metadata?.plan !== "lifetime" || !userId) break;
+      if (session.payment_status !== "paid") break;
+      const rows = await setLifetime("id", userId, {
+        tier: "pro",
+        stripe_lifetime: true,
+        stripe_lifetime_payment: session.payment_intent as string,
+      });
+      if (!rows) console.error("Lifetime purchase for a missing account:", userId, session.id);
+      break;
+    }
+
+    // "refunded" is only true for a full refund. Subscription refunds match no row.
+    case "charge.refunded": {
+      const charge = event.data.object as Stripe.Charge;
+      if (!charge.refunded || !charge.payment_intent) break;
+      await setLifetime("stripe_lifetime_payment", charge.payment_intent as string, {
+        stripe_lifetime: false,
+      });
+      break;
+    }
+
     case "customer.subscription.created":
     case "customer.subscription.updated": {
       const sub = event.data.object as Stripe.Subscription;
@@ -88,6 +122,10 @@ serve(async (req) => {
 
     default:
       console.log(`Unhandled event type: ${event.type}`);
+  }
+  } catch (err) {
+    console.error(err);
+    return new Response("Update failed", { status: 500 });
   }
 
   return new Response(JSON.stringify({ received: true }), {

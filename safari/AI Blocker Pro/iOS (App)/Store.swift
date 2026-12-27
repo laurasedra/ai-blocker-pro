@@ -16,17 +16,27 @@ import StoreKit
 @MainActor
 final class Store: ObservableObject {
 
-    private let proProductID = "com.laurasedra.aiblockerpro.pro.monthly"
+    // Keep in step with PRODUCT_IDS in supabase/functions/verify-apple-iap.
+    static let monthlyID = "com.laurasedra.aiblockerpro.pro.monthly"
+    static let yearlyID = "com.laurasedra.aiblockerpro.pro.yearly"
+    static let lifetimeID = "com.laurasedra.aiblockerpro.pro.lifetime"
+    private static let displayOrder = [yearlyID, monthlyID, lifetimeID]
+
+    private let verifySubscriptionURL = "https://vxngjzuqvxwvnbokcpvh.supabase.co/functions/v1/verify-subscription"
 
     private let verifyURL = "https://vxngjzuqvxwvnbokcpvh.supabase.co/functions/v1/verify-apple-iap"
     private let anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4bmdqenVxdnh3dm5ib2tjcHZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzNzUwNjksImV4cCI6MjA5Njk1MTA2OX0.uSbTFI2-YP_dnaxu5KIb6sD1R0J_LqucgbNFcvRJ7AM"
 
-    @Published var proProduct: Product?
+    // Only the plans that exist in App Store Connect, in display order.
+    @Published var products: [Product] = []
+    // Whether Pro comes from an App Store subscription, which can be managed here.
+    @Published var hasAppStoreSubscription: Bool = false
     @Published var isPro: Bool = false
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
 
     private var currentAccountUUID: String?
+    private var hasWebPro = false
     private var updatesTask: Task<Void, Never>?
 
     init() {
@@ -39,26 +49,22 @@ final class Store: ObservableObject {
 
     deinit { updatesTask?.cancel() }
 
-    func loadProduct() async {
+    func loadProducts() async {
         isLoading = true
         errorMessage = nil
         defer { isLoading = false }
         do {
-            let products = try await Product.products(for: [proProductID])
-            self.proProduct = products.first
-            if self.proProduct == nil {
-                errorMessage = "Product not found. Check the Product ID and StoreKit config."
+            let loaded = try await Product.products(for: Self.displayOrder)
+            products = Self.displayOrder.compactMap { id in loaded.first { $0.id == id } }
+            if products.isEmpty {
+                errorMessage = "Couldn't load the plans. Please try again later."
             }
         } catch {
-            errorMessage = "Couldn't load the subscription: \(error.localizedDescription)"
+            errorMessage = "Couldn't load the plans: \(error.localizedDescription)"
         }
     }
 
-    func purchase(accountUUID: String) async {
-        guard let product = proProduct else {
-            errorMessage = "Subscription isn't loaded yet."
-            return
-        }
+    func purchase(_ product: Product, accountUUID: String) async {
         guard let token = UUID(uuidString: accountUUID) else {
             errorMessage = "Invalid account identifier."
             return
@@ -88,28 +94,77 @@ final class Store: ObservableObject {
 
     // Check entitlement AND re-sync it to the backend. Called on launch/sign-in
     // with the signed-in user's UUID. isPro is set ONLY from the backend's
-    // account-matched result — never assumed true just because SOME subscription
-    // exists on this device.
-    func refreshEntitlement(accountUUID: String? = nil) async {
-        if let uuid = accountUUID { self.currentAccountUUID = uuid }
+    // account-matched result, never assumed true just because SOME purchase
+    // exists on this device. With an access token it also asks whether the
+    // account has Pro bought on the web, so nobody is asked to pay twice.
+    func refreshEntitlement(accountUUID: String, accessToken: String?) async {
+        currentAccountUUID = accountUUID
+        let onDevice = await hasDevicePurchase()
+        let onWeb = await accountHasPro(accessToken: accessToken)
+        // Signed out or switched account while we waited.
+        guard currentAccountUUID == accountUUID else { return }
+        hasWebPro = onWeb
+        isPro = onDevice || onWeb
+    }
 
-        for await entitlement in Transaction.currentEntitlements {
-            if case .verified(let transaction) = entitlement,
-               transaction.productID == proProductID {
-                let matched = await verifyWithBackend(jws: entitlement.jwsRepresentation)
-                self.isPro = matched
-                return
-            }
+    // Apple requires a way to restore one-time purchases on a new device.
+    func restore(accountUUID: String, accessToken: String?) async {
+        isLoading = true
+        errorMessage = nil
+        defer { isLoading = false }
+        do {
+            try await AppStore.sync()
+        } catch {
+            return // cancelled
         }
-        self.isPro = false
+        await refreshEntitlement(accountUUID: accountUUID, accessToken: accessToken)
+        if !isPro && errorMessage == nil {
+            errorMessage = "No purchase found for this account."
+        }
+    }
+
+    func signedOut() {
+        currentAccountUUID = nil
+        hasWebPro = false
+        hasAppStoreSubscription = false
+        isPro = false
+        errorMessage = nil
+    }
+
+    // Someone can own lifetime and still have a subscription running, so check all.
+    private func hasDevicePurchase() async -> Bool {
+        var found = false
+        var subscribed = false
+        for await entitlement in Transaction.currentEntitlements {
+            guard case .verified(let transaction) = entitlement,
+                  Self.displayOrder.contains(transaction.productID),
+                  await verifyWithBackend(jws: entitlement.jwsRepresentation) else { continue }
+            found = true
+            if transaction.productID != Self.lifetimeID { subscribed = true }
+        }
+        hasAppStoreSubscription = subscribed
+        return found
+    }
+
+    private func accountHasPro(accessToken: String?) async -> Bool {
+        guard let accessToken, let url = URL(string: verifySubscriptionURL) else { return false }
+        var request = URLRequest(url: url)
+        request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+        request.setValue(anonKey, forHTTPHeaderField: "apikey")
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              (response as? HTTPURLResponse)?.statusCode == 200,
+              let json = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return false }
+        return json["tier"] as? String == "pro"
     }
 
     private func handle(transactionResult: VerificationResult<Transaction>) async {
         switch transactionResult {
         case .verified(let transaction):
-            if transaction.productID == proProductID {
-                let matched = await verifyWithBackend(jws: transactionResult.jwsRepresentation)
-                self.isPro = matched && transaction.revocationDate == nil
+            if Self.displayOrder.contains(transaction.productID) {
+                // Record it (or its refund), then look at everything on this device.
+                await verifyWithBackend(jws: transactionResult.jwsRepresentation)
+                let onDevice = await hasDevicePurchase()
+                isPro = onDevice || hasWebPro
             }
             await transaction.finish()
         case .unverified:
@@ -161,11 +216,11 @@ final class Store: ObservableObject {
 
                 switch http.statusCode {
                 case 403:
-                    errorMessage = "This subscription is linked to a different account. Sign in with the account you originally subscribed with, or contact support if you think this is a mistake."
+                    errorMessage = "This purchase is linked to a different account. Sign in with the account you bought it with, or contact support if you think this is a mistake."
                 case 400:
                     errorMessage = "We couldn't verify this purchase. Please try again, or contact support if the problem continues."
                 default:
-                    errorMessage = "Something went wrong confirming your subscription. Please try again in a moment."
+                    errorMessage = "Something went wrong confirming your purchase. Please try again in a moment."
                 }
                 return false
             }

@@ -37,6 +37,9 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                     refreshToken: dict["refreshToken"] as? String
                 )
                 responsePayload = ["ok": saved]
+            case "FIRST_USE":
+                SharedSession.markUsed()
+                responsePayload = ["ok": true]
             default:
                 responsePayload = ["error": "Unknown message type: \(type)"]
             }

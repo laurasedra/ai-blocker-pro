@@ -1,5 +1,7 @@
 // supabase/functions/create-checkout/index.ts
 // Creates a Stripe Checkout session for upgrading to Pro.
+// Body: { plan?: "monthly" | "yearly" | "lifetime" }. Older extensions send no
+// plan and get monthly.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -9,6 +11,18 @@ const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
+
+const PRICE_ENV: Record<string, string> = {
+  monthly: "STRIPE_PRICE_ID",
+  yearly: "STRIPE_PRICE_ID_YEARLY",
+  lifetime: "STRIPE_PRICE_ID_LIFETIME",
+};
+
+const fail = (error: string, status: number) =>
+  new Response(JSON.stringify({ error }), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -32,16 +46,36 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Invalid token" }), { status: 401, headers: corsHeaders });
     }
 
+    const { plan = "monthly", success_url, cancel_url } = await req.json().catch(() => ({}));
+    if (!Object.hasOwn(PRICE_ENV, plan)) return fail("unknown_plan", 400);
+    const price = Deno.env.get(PRICE_ENV[plan]);
+    if (!price) {
+      console.error(`${PRICE_ENV[plan]} is not set`);
+      return fail("plan_unavailable", 503);
+    }
+
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, {
       apiVersion: "2023-10-16",
     });
 
     // Get or create Stripe customer
-    const { data: profile } = await supabase
+    const { data: profile, error: profileError } = await supabase
       .from("profiles")
-      .select("stripe_customer_id")
+      .select("stripe_customer_id, stripe_lifetime, apple_lifetime, subscription_status, current_period_end, apple_subscription_status, apple_current_period_end")
       .eq("id", user.id)
       .single();
+    if (profileError) throw profileError;
+
+    // Don't charge someone twice for what they already have.
+    const running = (status: string | null, end: string | null) =>
+      status === "active" && !!end && new Date(end) > new Date();
+    if (
+      profile.stripe_lifetime || profile.apple_lifetime ||
+      running(profile.subscription_status, profile.current_period_end) ||
+      running(profile.apple_subscription_status, profile.apple_current_period_end)
+    ) {
+      return fail("already_pro", 409);
+    }
 
     let customerId = profile?.stripe_customer_id;
 
@@ -58,23 +92,22 @@ serve(async (req) => {
         .eq("id", user.id);
     }
 
-    const { success_url, cancel_url } = await req.json().catch(() => ({}));
-
+    const lifetime = plan === "lifetime";
+    const metadata = { supabase_user_id: user.id, plan };
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
-      mode: "subscription",
+      mode: lifetime ? "payment" : "subscription",
+      metadata,
       payment_method_types: ["card"],
       line_items: [
         {
-          price: Deno.env.get("STRIPE_PRICE_ID")!, // Your Pro price ID
+          price,
           quantity: 1,
         },
       ],
       success_url: success_url || `${Deno.env.get("SITE_URL")}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: cancel_url || `${Deno.env.get("SITE_URL")}/#pricing`,
-      subscription_data: {
-        metadata: { supabase_user_id: user.id },
-      },
+      ...(lifetime ? {} : { subscription_data: { metadata } }),
     });
 
     return new Response(JSON.stringify({ url: session.url }), {

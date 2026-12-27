@@ -89,7 +89,7 @@ final class SupabaseAuth: ObservableObject {
     // shared one already, so read that first. Returns nil if the session has
     // ended (and signs out) or the server can't be reached.
     @MainActor
-    private func validAccessToken() async -> String? {
+    func validAccessToken() async -> String? {
         guard let saved = SharedSession.load() else { return nil }
         accessToken = saved.accessToken
         if let expiry = Self.expiry(of: saved.accessToken), expiry > Date().addingTimeInterval(60) {

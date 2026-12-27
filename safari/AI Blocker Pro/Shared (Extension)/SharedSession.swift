@@ -18,6 +18,10 @@ enum SharedSession {
         static let email = "email"
     }
 
+    // Set by the extension the first time it cleans up a search. Survives sign-out.
+    static var hasBeenUsed: Bool { defaults?.bool(forKey: "hasBeenUsed") ?? false }
+    static func markUsed() { defaults?.set(true, forKey: "hasBeenUsed") }
+
     static func save(accessToken: String, refreshToken: String?, userId: String, email: String?) {
         guard let d = defaults else { return }
         d.set(accessToken, forKey: Key.accessToken)

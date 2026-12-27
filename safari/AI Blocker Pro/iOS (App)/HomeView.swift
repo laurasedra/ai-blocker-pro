@@ -10,6 +10,8 @@ struct HomeView: View {
 
     @State private var showPaywall = false
     @State private var showDeleteConfirm = false
+    @State private var showSignIn = false
+    @State private var wantsPaywall = false
 
     var body: some View {
         ScrollView {
@@ -55,11 +57,16 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Upgrade to Pro")
                         .font(.headline)
-                    Text("Custom domains, allowlists, an auto-updated blocklist, and sync across your devices.")
+                    Text("Detect new AI tools, block any site, allow exceptions, and sync across your devices.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     Button {
-                        showPaywall = true
+                        if auth.isSignedIn {
+                            showPaywall = true
+                        } else {
+                            wantsPaywall = true
+                            showSignIn = true
+                        }
                     } label: {
                         Text("See Pro")
                             .fontWeight(.semibold)
@@ -74,14 +81,20 @@ struct HomeView: View {
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 16))
                 .padding(.horizontal)
 
-                Button("Sign out") { auth.signOut() }
-                    .font(.footnote)
-                    .padding(.top, 4)
+                if auth.isSignedIn {
+                    Button("Sign out") { auth.signOut() }
+                        .font(.footnote)
+                        .padding(.top, 4)
 
-                Button("Delete Account", role: .destructive) {
-                    showDeleteConfirm = true
+                    Button("Delete Account", role: .destructive) {
+                        showDeleteConfirm = true
+                    }
+                    .font(.footnote)
+                } else {
+                    Button("Already have Pro? Sign in") { showSignIn = true }
+                        .font(.footnote)
+                        .padding(.top, 4)
                 }
-                .font(.footnote)
             }
             .padding(.bottom, 32)
         }
@@ -91,7 +104,18 @@ struct HomeView: View {
                 Task { await auth.deleteAccount() }
             }
         } message: {
-            Text("This permanently deletes your account. This can't be undone.")
+            Text("This permanently deletes your account, including anything you bought with it. This can't be undone.")
+        }
+        .onChange(of: auth.isSignedIn) { signedIn in
+            if signedIn { showSignIn = false }
+        }
+        // Open the plans only once the sign-in sheet has closed.
+        .sheet(isPresented: $showSignIn, onDismiss: {
+            if wantsPaywall && auth.isSignedIn && !store.isPro { showPaywall = true }
+            wantsPaywall = false
+        }) {
+            SignInView()
+                .environmentObject(auth)
         }
         .sheet(isPresented: $showPaywall) {
             PaywallView()

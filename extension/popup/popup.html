@@ -165,6 +165,24 @@
     .upgrade-banner h3 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
     .upgrade-banner p { font-size: 11px; color: #555; line-height: 1.4; }
 
+    .plans { margin-top: 10px; display: grid; gap: 6px; }
+    .plan {
+      display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+      border: 1px solid #e0e0ff; border-radius: 6px; background: #fff;
+      font-size: 12px; cursor: pointer;
+    }
+    .plan span { flex: 1; }
+    .plan:has(input:checked) { border-color: #111; }
+
+    .detect-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .detect-row .toggle { flex-shrink: 0; }
+
+    .review-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 16px; border-bottom: 1px solid #f0f0f0; font-size: 12px;
+    }
+    .review-card a { color: #111; }
+
     /* ── Footer ── */
     .footer {
       display: flex; align-items: center; justify-content: space-between;
@@ -211,6 +229,17 @@
 
     <!-- Pro features -->
     <div id="pro-features">
+      <div class="section detect-row">
+        <div>
+          <div class="section-title">Detect new AI tools</div>
+          <p class="info-line">Blocks requests that look like AI, even from sites not on the list. If a site breaks, allow it below.</p>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="detect-toggle" aria-label="Detect new AI tools" />
+          <span class="slider"></span>
+        </label>
+      </div>
+
       <div class="section">
         <div class="section-title">Block custom domain</div>
         <div class="input-row">
@@ -241,13 +270,25 @@
 
     <!-- Upgrade banner (shown to free users) -->
     <div id="upgrade-banner" class="upgrade-banner" style="display:none;">
-      <h3>Upgrade to Pro — $4/mo</h3>
-      <p>Custom block rules, allowlist, an auto-updated blocklist, and settings sync.</p>
+      <h3>Upgrade to Pro</h3>
+      <p>Detects new AI tools, blocks any site you choose, lets you allow exceptions, and syncs your lists.</p>
+      <div class="plans" role="radiogroup" aria-label="Plan">
+        <label class="plan"><input type="radio" name="plan" value="yearly" checked /><span>Yearly</span><b>$19.99/year</b></label>
+        <label class="plan"><input type="radio" name="plan" value="monthly" /><span>Monthly</span><b>$4/month</b></label>
+        <label class="plan"><input type="radio" name="plan" value="lifetime" /><span>Lifetime</span><b>$39.99 once</b></label>
+      </div>
+      <div class="form-error input-error" id="upgrade-error"></div>
       <button class="btn btn-dark btn-full" id="upgrade-btn">Upgrade to Pro →</button>
     </div>
 
+    <!-- Shown once blocking has worked, until opened or closed -->
+    <div class="review-card" id="review-card" style="display:none;">
+      <a id="review-link" target="_blank" rel="noopener" href="https://chromewebstore.google.com/detail/ai-blocker/pmfjiafojlipkmdhicifiggfghjenghb/reviews">AI Blocker just cleaned up a search. Leave a review?</a>
+      <button class="tag-x" id="review-close" aria-label="Close">×</button>
+    </div>
+
     <div class="footer">
-      <span class="footer-note">20 endpoints blocked by default</span>
+      <span class="footer-note">20+ AI sites blocked by default</span>
       <button class="btn-ghost" id="signout-btn">Sign out</button>
     </div>
   </div>

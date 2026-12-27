@@ -64,7 +64,12 @@ function renderMain(status) {
   show("pro-features", isPro);
   show("upgrade-banner", loggedIn && !isPro);
 
+  // Safari users get their review prompt from the iPhone app instead.
+  const fromChrome = location.protocol === "chrome-extension:";
+  show("review-card", fromChrome && !!status.firstUsedAt && !status.reviewDismissed, "flex");
+
   if (isPro) {
+    document.getElementById("detect-toggle").checked = status.detectAI !== false;
     renderTags("custom-list", customRules, "custom");
     renderTags("allow-list", allowlist, "allow");
     renderFreshness(status);
@@ -113,6 +118,16 @@ document.getElementById("main-toggle").addEventListener("change", async (e) => {
   renderSwitch(res?.ok ? enabled : !enabled);
 });
 
+document.getElementById("detect-toggle").addEventListener("change", async (e) => {
+  const value = e.target.checked;
+  const res = await msg("SET_DETECT", { value });
+  if (!res?.ok) e.target.checked = !value;
+});
+
+for (const id of ["review-link", "review-close"]) {
+  document.getElementById(id).addEventListener("click", () => msg("DISMISS_REVIEW"));
+}
+
 // ── Custom rules ─────────────────────────────────────────────────────────────
 document.getElementById("add-custom-btn").addEventListener("click", async () => {
   const input = document.getElementById("custom-input");
@@ -158,7 +173,12 @@ document.addEventListener("click", async (e) => {
 
 // ── Upgrade ──────────────────────────────────────────────────────────────────
 document.getElementById("upgrade-btn")?.addEventListener("click", async () => {
-  await msg("START_CHECKOUT");
+  const plan = document.querySelector('input[name="plan"]:checked').value;
+  const errorEl = document.getElementById("upgrade-error");
+  errorEl.textContent = "";
+  const res = await msg("START_CHECKOUT", { plan });
+  // No answer can just mean a slow connection, so only stop on a clear error.
+  if (res && !res.ok) { errorEl.textContent = res.error; return; }
   // After checkout opens, start polling for tier upgrade
   pollForUpgrade();
 });

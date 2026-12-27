@@ -1,12 +1,14 @@
 import Foundation
 import Combine
 import SwiftUI
+import StoreKit
 
 // Shown when the signed-in user already has Pro.
 struct ProStatusView: View {
     @EnvironmentObject var auth: SupabaseAuth
     @EnvironmentObject var store: Store
     @State private var showDeleteConfirm = false
+    @State private var showManage = false
 
     var body: some View {
         VStack(spacing: 16) {
@@ -23,6 +25,11 @@ struct ProStatusView: View {
             if let email = auth.email {
                 Text(email).font(.footnote).foregroundStyle(.secondary)
             }
+            if store.hasAppStoreSubscription {
+                Button("Change or cancel plan") { showManage = true }
+                    .font(.footnote)
+                    .padding(.top, 8)
+            }
             Button("Sign out") { auth.signOut() }
                 .font(.footnote)
                 .padding(.top, 8)
@@ -33,13 +40,14 @@ struct ProStatusView: View {
             .font(.footnote)
         }
         .padding()
+        .manageSubscriptionsSheet(isPresented: $showManage)
         .alert("Delete your account?", isPresented: $showDeleteConfirm) {
             Button("Cancel", role: .cancel) {}
             Button("Delete", role: .destructive) {
                 Task { await auth.deleteAccount() }
             }
         } message: {
-            Text("This permanently deletes your account and cancels your subscription access. This can't be undone.")
+            Text("This permanently deletes your account and your Pro access, including lifetime. It doesn't stop App Store billing, so cancel your plan first. This can't be undone.")
         }
     }
 }
