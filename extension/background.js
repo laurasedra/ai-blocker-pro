@@ -263,10 +263,7 @@ async function renewSession(session) {
   const saved = await locked(async () => {
     const { session: current } = await chrome.storage.local.get("session");
     if (current?.access_token !== session.access_token) return false;
-    await chrome.storage.local.set({
-      session: renewed,
-      ...(session.fromApp ? { appToken: renewed.access_token } : {}),
-    });
+    await chrome.storage.local.set({ session: renewed });
     return true;
   });
   if (!saved) return (await chrome.storage.local.get("session")).session?.access_token || null;
@@ -309,20 +306,26 @@ async function adoptNativeSession() {
   }
   if (!reply || !("session" in reply)) return;
 
-  const { session: current, appToken } = await chrome.storage.local.get(["session", "appToken"]);
+  const { session: current, appSessionId } = await chrome.storage.local.get(["session", "appSessionId"]);
   const shared = reply.session;
 
   if (!shared?.access_token) {
     // Signed out in the app, so sign out here too.
     if (current?.fromApp) await endSession(current);
-    await chrome.storage.local.remove("appToken");
+    await chrome.storage.local.remove("appSessionId");
     return;
   }
   // Take each app sign-in once. Otherwise signing out here would be undone the
-  // next time the popup opens.
-  if (shared.access_token === appToken) return;
+  // next time the popup opens. After that, only pick up tokens the app renewed.
+  const { session_id: sharedId = shared.access_token, exp } = readToken(shared.access_token);
+  if (sharedId === appSessionId) {
+    if (current?.fromApp && exp > readToken(current.access_token).exp) {
+      await chrome.storage.local.set({ session: { ...current, ...shared } });
+    }
+    return;
+  }
 
-  await chrome.storage.local.set({ appToken: shared.access_token });
+  await chrome.storage.local.set({ appSessionId: sharedId });
   if (current?.access_token === shared.access_token) {
     await chrome.storage.local.set({ session: { ...current, fromApp: true } });
     return;
