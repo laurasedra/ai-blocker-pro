@@ -63,7 +63,8 @@ async function ensureRuleset() {
 }
 
 chrome.runtime.onStartup.addListener(ensureRuleset);
-// ensureRuleset(); // run immediately on worker load
+// Safari doesn't reliably fire onStartup or onInstalled, so also check on every load.
+const rulesetReady = ensureRuleset();
 
 // ─── Init ────────────────────────────────────────────────────────────────────
 
@@ -468,6 +469,7 @@ async function getStatus() {
 // ─── Toggle ──────────────────────────────────────────────────────────────────
 
 async function setEnabled(enabled) {
+  await rulesetReady; // or the check on load could undo this
   try {
     await setRulesetEnabled(enabled);
   } catch (e) {
