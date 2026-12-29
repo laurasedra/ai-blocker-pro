@@ -125,6 +125,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     START_CHECKOUT:    () => startCheckout(msg.plan).then(sendResponse),
     MANAGE_PLAN:       () => managePlan().then(sendResponse),
     SET_DETECT:        () => requirePro(sendResponse, () => setDetect(msg.value).then(sendResponse)),
+    SEARCH_CLEANED:    () => noteFirstUse().then(() => sendResponse({ ok: true })),
     DISMISS_REVIEW:    () => chrome.storage.local.set({ reviewDismissed: true }).then(() => sendResponse({ ok: true })),
     ADD_CUSTOM_RULE:   () => requirePro(sendResponse, () => addCustomRule(msg.domain).then(sendResponse)),
     REMOVE_CUSTOM_RULE:() => removeCustomRule(msg.domain).then(sendResponse),
@@ -818,6 +819,10 @@ function registerWebNavigation() {
   chrome.webNavigation.onHistoryStateUpdated.addListener(redirectGoogleAI, AI_MODE_FILTER);
   console.log("[AI Blocker] webNavigation listeners registered");
 }
+// Must run right away: when Safari wakes the sleeping worker for a search, it only
+// tells listeners that are added as the file loads. Try again shortly after, for
+// a Safari that doesn't have webNavigation ready yet.
+registerWebNavigation();
 setTimeout(registerWebNavigation, 0);
 chrome.runtime.onStartup.addListener(registerWebNavigation);
 setTimeout(() => { adoptNativeSession(); }, 0);

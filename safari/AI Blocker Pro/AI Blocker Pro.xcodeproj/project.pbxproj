@@ -31,6 +31,7 @@
 		FF69354E2FEB5B0E00F2D116 /* popup in Resources */ = {isa = PBXBuildFile; fileRef = FF6935472FEB5B0E00F2D116 /* popup */; };
 		FF69354F2FEB5B0E00F2D116 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935482FEB5B0E00F2D116 /* background.js */; };
 		FF6935502FEB5B0E00F2D116 /* config.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935492FEB5B0E00F2D116 /* config.js */; };
+		A1B0C0DE0000000000000101 /* google.js in Resources */ = {isa = PBXBuildFile; fileRef = A1B0C0DE0000000000000102 /* google.js */; };
 		FF6935512FEB5B0E00F2D116 /* _metadata in Resources */ = {isa = PBXBuildFile; fileRef = FF69354A2FEB5B0E00F2D116 /* _metadata */; };
 		FF6935522FEB5B0E00F2D116 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = FF69354B2FEB5B0E00F2D116 /* icons */; };
 		FF6935532FEB5B0E00F2D116 /* rules.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354C2FEB5B0E00F2D116 /* rules.json */; };
@@ -38,6 +39,7 @@
 		FF6935552FEB5B0E00F2D116 /* popup in Resources */ = {isa = PBXBuildFile; fileRef = FF6935472FEB5B0E00F2D116 /* popup */; };
 		FF6935562FEB5B0E00F2D116 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935482FEB5B0E00F2D116 /* background.js */; };
 		FF6935572FEB5B0E00F2D116 /* config.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935492FEB5B0E00F2D116 /* config.js */; };
+		A1B0C0DE0000000000000103 /* google.js in Resources */ = {isa = PBXBuildFile; fileRef = A1B0C0DE0000000000000102 /* google.js */; };
 		FF6935582FEB5B0E00F2D116 /* _metadata in Resources */ = {isa = PBXBuildFile; fileRef = FF69354A2FEB5B0E00F2D116 /* _metadata */; };
 		FF6935592FEB5B0E00F2D116 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = FF69354B2FEB5B0E00F2D116 /* icons */; };
 		FF69355A2FEB5B0E00F2D116 /* rules.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354C2FEB5B0E00F2D116 /* rules.json */; };
@@ -120,6 +122,7 @@
 		FF6935472FEB5B0E00F2D116 /* popup */ = {isa = PBXFileReference; lastKnownFileType = folder; name = popup; path = ../../../extension/popup; sourceTree = "<group>"; };
 		FF6935482FEB5B0E00F2D116 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = ../../../extension/background.js; sourceTree = "<group>"; };
 		FF6935492FEB5B0E00F2D116 /* config.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = config.js; path = ../../../extension/config.js; sourceTree = "<group>"; };
+		A1B0C0DE0000000000000102 /* google.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = google.js; path = ../../../extension/google.js; sourceTree = "<group>"; };
 		FF69354A2FEB5B0E00F2D116 /* _metadata */ = {isa = PBXFileReference; lastKnownFileType = folder; name = _metadata; path = ../../../extension/_metadata; sourceTree = "<group>"; };
 		FF69354B2FEB5B0E00F2D116 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = ../../../extension/icons; sourceTree = "<group>"; };
 		FF69354C2FEB5B0E00F2D116 /* rules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = rules.json; path = ../../../extension/rules.json; sourceTree = "<group>"; };
@@ -276,6 +279,7 @@
 				FF6935472FEB5B0E00F2D116 /* popup */,
 				FF6935482FEB5B0E00F2D116 /* background.js */,
 				FF6935492FEB5B0E00F2D116 /* config.js */,
+				A1B0C0DE0000000000000102 /* google.js */,
 				FF69354A2FEB5B0E00F2D116 /* _metadata */,
 				FF69354B2FEB5B0E00F2D116 /* icons */,
 				FF69354C2FEB5B0E00F2D116 /* rules.json */,
@@ -446,6 +450,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FF6935572FEB5B0E00F2D116 /* config.js in Resources */,
+				A1B0C0DE0000000000000103 /* google.js in Resources */,
 				FF69355B2FEB5B0E00F2D116 /* manifest.json in Resources */,
 				FF6935582FEB5B0E00F2D116 /* _metadata in Resources */,
 				FF6935562FEB5B0E00F2D116 /* background.js in Resources */,
@@ -460,6 +465,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FF6935502FEB5B0E00F2D116 /* config.js in Resources */,
+				A1B0C0DE0000000000000101 /* google.js in Resources */,
 				FF6935542FEB5B0E00F2D116 /* manifest.json in Resources */,
 				FF6935512FEB5B0E00F2D116 /* _metadata in Resources */,
 				FF69354F2FEB5B0E00F2D116 /* background.js in Resources */,
