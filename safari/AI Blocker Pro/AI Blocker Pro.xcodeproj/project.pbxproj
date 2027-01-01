@@ -50,6 +50,7 @@
 		FFF5C7E4300044E0003F0406 /* SharedSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7E1300044E0003F0406 /* SharedSession.swift */; };
 		FFF5C7E63001AC36003F0406 /* ProStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7E53001AC36003F0406 /* ProStatusView.swift */; };
 		FFF5C7F63001AC36003F0406 /* AppBlocking.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7F53001AC36003F0406 /* AppBlocking.swift */; };
+		FFF5C7F63001AC36003F0406 /* SiteLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7F53001AC36003F0406 /* SiteLists.swift */; };
 		FFF5C7E83001B9DE003F0406 /* SupabaseAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7E73001B9DE003F0406 /* SupabaseAuth.swift */; };
 		FFF5C7EA3001BA32003F0406 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7E93001BA32003F0406 /* HomeView.swift */; };
 		FFF5C7EC3001BA43003F0406 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7EB3001BA43003F0406 /* PaywallView.swift */; };
@@ -135,6 +136,7 @@
 		FFF5C7E1300044E0003F0406 /* SharedSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SharedSession.swift; path = "Shared (Extension)/SharedSession.swift"; sourceTree = "<group>"; };
 		FFF5C7E53001AC36003F0406 /* ProStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProStatusView.swift; path = "iOS (App)/ProStatusView.swift"; sourceTree = "<group>"; };
 		FFF5C7F53001AC36003F0406 /* AppBlocking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AppBlocking.swift; path = "iOS (App)/AppBlocking.swift"; sourceTree = "<group>"; };
+		FFF5C7F53001AC36003F0406 /* SiteLists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SiteLists.swift; path = "iOS (App)/SiteLists.swift"; sourceTree = "<group>"; };
 		FFF5C7E73001B9DE003F0406 /* SupabaseAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SupabaseAuth.swift; path = "iOS (App)/SupabaseAuth.swift"; sourceTree = "<group>"; };
 		FFF5C7E93001BA32003F0406 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeView.swift; path = "iOS (App)/HomeView.swift"; sourceTree = "<group>"; };
 		FFF5C7EB3001BA43003F0406 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PaywallView.swift; path = "iOS (App)/PaywallView.swift"; sourceTree = "<group>"; };
@@ -186,6 +188,7 @@
 				FFF5C7E73001B9DE003F0406 /* SupabaseAuth.swift */,
 				FFF5C7E53001AC36003F0406 /* ProStatusView.swift */,
 				FFF5C7F53001AC36003F0406 /* AppBlocking.swift */,
+				FFF5C7F53001AC36003F0406 /* SiteLists.swift */,
 				FFF5C7DA300039D6003F0406 /* Store.swift */,
 				FF5532BD2FFA167800904276 /* Products.storekit */,
 				FF6934EB2FEB5B0C00F2D116 /* Shared (App) */,
@@ -487,6 +490,7 @@
 			files = (
 				FFF5C7E63001AC36003F0406 /* ProStatusView.swift in Sources */,
 				FFF5C7F63001AC36003F0406 /* AppBlocking.swift in Sources */,
+				FFF5C7F63001AC36003F0406 /* SiteLists.swift in Sources */,
 				FF5532BF2FFA194400904276 /* ContentView.swift in Sources */,
 				FFF5C7EA3001BA32003F0406 /* HomeView.swift in Sources */,
 				FFF5C7DB300039D6003F0406 /* Store.swift in Sources */,
@@ -689,7 +693,7 @@
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro Extension (iOS).entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
@@ -726,7 +730,7 @@
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro Extension (iOS).entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
@@ -766,7 +770,7 @@
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro (iOS).entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (App)/Info.plist";
@@ -810,7 +814,7 @@
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro (iOS).entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (App)/Info.plist";
@@ -852,7 +856,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro Extension (macOS).entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -890,7 +894,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro Extension (macOS).entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -929,7 +933,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -971,7 +975,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 25;
+				CURRENT_PROJECT_VERSION = 26;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;

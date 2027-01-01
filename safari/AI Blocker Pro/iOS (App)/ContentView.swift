@@ -24,6 +24,8 @@ struct ContentView: View {
         .onChange(of: auth.userId) { newValue in
             if newValue == nil { store.signedOut() } else { refresh() }
         }
+        // Let Safari pick up Pro soon after it starts or ends.
+        .onChange(of: store.isPro) { _ in SharedSession.markSettingsChanged() }
         // Also run once on appear, in case a session was restored before the view.
         .task { refresh() }
         .onChange(of: scenePhase) { phase in
