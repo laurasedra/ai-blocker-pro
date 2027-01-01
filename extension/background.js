@@ -815,8 +815,15 @@ function registerWebNavigation() {
   }
   if (registerWebNavigation._done) return;
   registerWebNavigation._done = true;
-  chrome.webNavigation.onBeforeNavigate.addListener(redirectGoogleAI, AI_MODE_FILTER);
-  chrome.webNavigation.onHistoryStateUpdated.addListener(redirectGoogleAI, AI_MODE_FILTER);
+  // Never let an error escape: this runs as the file loads, so it would stop the
+  // whole worker, and with it the on/off switch and sign-in.
+  try {
+    chrome.webNavigation.onBeforeNavigate?.addListener(redirectGoogleAI, AI_MODE_FILTER);
+    // Safari has no onHistoryStateUpdated; google.js covers that case there.
+    chrome.webNavigation.onHistoryStateUpdated?.addListener(redirectGoogleAI, AI_MODE_FILTER);
+  } catch (e) {
+    console.error("[AI Blocker] webNavigation failed:", e);
+  }
   console.log("[AI Blocker] webNavigation listeners registered");
 }
 // Must run right away: when Safari wakes the sleeping worker for a search, it only
