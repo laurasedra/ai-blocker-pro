@@ -30,6 +30,7 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 } else {
                     responsePayload = ["session": NSNull()]
                 }
+                responsePayload["settings"] = SharedSession.settings()
             case "SAVE_SESSION":
                 let saved = SharedSession.renew(
                     previousAccessToken: dict["previousAccessToken"] as? String,

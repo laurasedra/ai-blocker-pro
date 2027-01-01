@@ -215,7 +215,9 @@ async function endSession(expected = null) {
   await locked(async () => {
     const { session } = await chrome.storage.local.get("session");
     if (expected && session?.access_token !== expected.access_token) return;
-    await chrome.storage.local.set({ session: null, tier: "free", tierData: null });
+    await chrome.storage.local.set({
+      session: null, tier: "free", tierData: null, endedToken: expected?.access_token || null,
+    });
   });
   await syncDynamicRules();
 }
@@ -302,6 +304,7 @@ function sendNative(message) {
   });
 }
 
+// Returns the app's settings, or nothing if there is no app.
 async function adoptNativeSession() {
   let reply;
   try {
@@ -310,9 +313,13 @@ async function adoptNativeSession() {
     return; // no app to ask
   }
   if (!reply || !("session" in reply)) return;
+  await takeAppSession(reply.session);
+  return reply.settings || {};
+}
 
-  const { session: current, appSessionId } = await chrome.storage.local.get(["session", "appSessionId"]);
-  const shared = reply.session;
+async function takeAppSession(shared) {
+  const { session: current, appSessionId, endedToken } =
+    await chrome.storage.local.get(["session", "appSessionId", "endedToken"]);
 
   if (!shared?.access_token) {
     // Signed out in the app, so sign out here too.
@@ -320,10 +327,12 @@ async function adoptNativeSession() {
     await chrome.storage.local.remove("appSessionId");
     return;
   }
-  // Take each app sign-in once. Otherwise signing out here would be undone the
-  // next time the popup opens. After that, only pick up tokens the app renewed.
+  // The server already refused this one. Wait for the app to renew it.
+  if (!current && shared.access_token === endedToken) return;
+  // While signed in, take each app sign-in once, then only tokens it renewed.
+  // Signed out means we lost a session the app still has, so take it again.
   const { session_id: sharedId = shared.access_token, exp } = readToken(shared.access_token);
-  if (sharedId === appSessionId) {
+  if (current && sharedId === appSessionId) {
     if (current?.fromApp && exp > readToken(current.access_token).exp) {
       await chrome.storage.local.set({ session: { ...current, ...shared } });
     }
@@ -337,6 +346,48 @@ async function adoptNativeSession() {
   }
   await startSession({ ...shared, fromApp: true });
 }
+
+// Changes made in the app. Its edits go to the account, so a new stamp means
+// "check the account again". The stamp is only kept once that has worked.
+let appCheckedAt = 0;
+let appChecking = null;
+function checkApp() {
+  if (appChecking || Date.now() - appCheckedAt < 3000) return appChecking;
+  appChecking = (async () => {
+    const settings = await adoptNativeSession();
+    if (!settings) return;
+    const { appSettingsStamp, detectAI } = await chrome.storage.local.get(["appSettingsStamp", "detectAI"]);
+    if (typeof settings.detectAI === "boolean" && settings.detectAI !== (detectAI !== false)) {
+      await setDetect(settings.detectAI);
+    }
+    if (!settings.stamp || settings.stamp === appSettingsStamp) return;
+    const { tier, known } = await refreshTier();
+    if (!known) return; // offline, so try again next time
+    if (tier === "pro") {
+      await Promise.all([syncSettings(), refreshBlocklist(BLOCKLIST_MAX_AGE)]);
+      const { settingsSyncFailed } = await chrome.storage.local.get("settingsSyncFailed");
+      if (settingsSyncFailed) return;
+    }
+    await chrome.storage.local.set({ appSettingsStamp: settings.stamp });
+  })()
+    .catch((e) => console.error("[AI Blocker] app check failed:", e))
+    .finally(() => { appChecking = null; appCheckedAt = Date.now(); });
+  return appChecking;
+}
+
+// The app can't call the extension, so ask it when a page starts to load. Safari
+// wakes the worker for this. Only the timing is used, never the page's address.
+function watchForAppChanges() {
+  if (self.location.protocol !== "safari-web-extension:") return;
+  try {
+    chrome.tabs?.onUpdated?.addListener((_id, change) => {
+      if (change?.status === "loading") checkApp();
+    });
+  } catch (e) {
+    console.error("[AI Blocker] watchForAppChanges failed:", e);
+  }
+}
+watchForAppChanges();
 
 // ─── Pro status ──────────────────────────────────────────────────────────────
 
@@ -371,13 +422,13 @@ async function refreshTier() {
     await chrome.storage.local.set({ tier: res.data.tier, tierData: res.data });
   });
   await syncDynamicRules();
-  return res.data;
+  return { ...res.data, known: true };
 }
 
 async function signedOutTier() {
   await chrome.storage.local.set({ tier: "free", tierData: null });
   await syncDynamicRules();
-  return { tier: "free", signedOut: true };
+  return { tier: "free", signedOut: true, known: true };
 }
 
 // The server couldn't answer. Someone who paid keeps Pro until the end of the
@@ -462,6 +513,7 @@ async function getStatus() {
     enabled: data.enabled !== false,
     detectAI: data.detectAI !== false,
     loggedIn: !!session?.access_token,
+    fromApp: !!session?.fromApp,
     email: data.tierData?.email || session?.user?.email || null,
     remoteCount: remoteBlocklist.length,
   };
@@ -832,5 +884,5 @@ function registerWebNavigation() {
 registerWebNavigation();
 setTimeout(registerWebNavigation, 0);
 chrome.runtime.onStartup.addListener(registerWebNavigation);
-setTimeout(() => { adoptNativeSession(); }, 0);
+setTimeout(checkApp, 0);
 chrome.runtime.onInstalled.addListener(registerWebNavigation);

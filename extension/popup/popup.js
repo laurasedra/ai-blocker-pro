@@ -47,6 +47,9 @@ function show(id, visible, display = "block") {
   document.getElementById(id).style.display = visible ? display : "none";
 }
 
+// On iPhone and iPad everything but the switch is in the app.
+const onPhone = location.protocol === "safari-web-extension:" && CSS.supports("-webkit-touch-callout", "none");
+
 function renderMain(status) {
   const { enabled, loggedIn, tier, email, customRules = [], allowlist = [] } = status;
   const isPro = loggedIn && tier === "pro";
@@ -60,10 +63,11 @@ function renderMain(status) {
   pill.className = "tier-pill " + (isPro ? "tier-pro" : "tier-free");
 
   show("tier-pill", loggedIn, "inline");
-  show("signin-btn", !loggedIn, "inline-block");
-  show("signout-btn", loggedIn, "inline");
-  show("pro-features", isPro);
-  show("upgrade-banner", loggedIn && !isPro);
+  show("signin-btn", !loggedIn && !onPhone, "inline-block");
+  show("signout-btn", loggedIn && !(onPhone && status.fromApp), "inline");
+  show("pro-features", isPro && !onPhone);
+  show("phone-note", isPro && onPhone);
+  show("upgrade-banner", loggedIn && !isPro && !onPhone);
 
   // Safari users get their review prompt from the iPhone app instead.
   const fromChrome = location.protocol === "chrome-extension:";
