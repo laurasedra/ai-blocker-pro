@@ -20,7 +20,7 @@ struct ProStatusView: View {
                 statusSection
                 SiteListSection(
                     kind: .blocked, title: "Block a site", action: "Block",
-                    note: "These sites won't open in Safari. Swipe left on one to remove it.",
+                    note: "These sites won't open in Safari.",
                     sites: sites)
                 SiteListSection(
                     kind: .allowed, title: "Always allow a site", action: "Allow",
@@ -120,9 +120,22 @@ private struct SiteListSection: View {
             if let error = sites.errors[kind] {
                 Text(error).font(.footnote).foregroundStyle(.red)
             }
-            ForEach(sites.sites(kind), id: \.self) { Text($0) }
-                .onDelete(perform: remove)
-                .deleteDisabled(sites.isSaving)
+            // A plain button, not onDelete: that needs the row gone before it
+            // returns, and ours goes a moment later, which crashes the list.
+            ForEach(sites.sites(kind), id: \.self) { domain in
+                HStack {
+                    Text(domain)
+                    Spacer()
+                    Button { remove(domain) } label: {
+                        Image(systemName: "minus.circle.fill")
+                            .font(.title3)
+                            .foregroundStyle(.red)
+                    }
+                    .buttonStyle(.borderless)
+                    .disabled(sites.isSaving)
+                    .accessibilityLabel("Remove \(domain)")
+                }
+            }
             if sites.loadFailed {
                 Button("Couldn't load your list. Try again") {
                     Task { await sites.load(auth) }
@@ -144,9 +157,7 @@ private struct SiteListSection: View {
         }
     }
 
-    private func remove(at offsets: IndexSet) {
-        let current = sites.sites(kind)
-        let domains = offsets.map { current[$0] }
-        Task { await sites.remove(domains, from: kind, auth: auth) }
+    private func remove(_ domain: String) {
+        Task { await sites.remove(domain, from: kind, auth: auth) }
     }
 }
