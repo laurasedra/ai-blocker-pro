@@ -27,6 +27,10 @@ struct ProStatusView: View {
                     note: "AI Blocker never touches these, even if they use AI.",
                     sites: sites)
                 detectSection
+                if #available(iOS 16.0, *) {
+                    Section { AppBlockingCard() }
+                        .listRowInsets(EdgeInsets())
+                }
                 accountSection
             }
             .navigationTitle("AI Blocker")

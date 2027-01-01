@@ -101,11 +101,13 @@ struct HomeView: View {
                 .cardBackground()
                 .padding(.horizontal)
 
+                if #available(iOS 16.0, *) { AppBlockingOffSwitch() }
+
                 // Pro upgrade card
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Upgrade to Pro")
                         .font(.headline)
-                    Text("Detect new AI tools, block any site, allow exceptions, and sync across your devices.")
+                    Text("Block AI apps, detect new AI tools, block any site, allow exceptions, and sync across your devices.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     Button {
