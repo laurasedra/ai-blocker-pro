@@ -88,7 +88,7 @@ check was over an hour ago. Untick `active` to stop blocking a site.
   The on/off switch stays separate on each device.
 - The extension syncs after each change, when the popup opens, and every six hours.
 - On iPhone and iPad the lists are edited in the app, not in Safari's menu. The app
-  saves to the account, and the extension picks it up when the next page loads.
+  saves to the account, and the extension picks it up within about a minute, or when its menu opens.
 - Edits made on two devices are merged: additions and removals from both are kept.
 - Row-level security limits people to their own row, and saving needs Pro.
 

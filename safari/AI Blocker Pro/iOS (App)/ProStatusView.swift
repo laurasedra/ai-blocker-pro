@@ -63,7 +63,7 @@ struct ProStatusView: View {
                 }
             }
         } footer: {
-            Text("ChatGPT, Claude, Gemini, Copilot, Perplexity and Google's AI answers are already blocked. To pause blocking, use the switch in Safari's AI Blocker menu.")
+            Text("ChatGPT, Claude, Gemini, Copilot, Perplexity and Google's AI answers are already blocked. To pause blocking, use the switch in Safari's AI Blocker menu.\n\nChanges you make here reach Safari within about a minute. Opening that menu applies them right away.")
         }
     }
 

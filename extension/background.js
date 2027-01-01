@@ -50,8 +50,8 @@ async function setRulesetEnabled(enabled) {
 // rulesets, and an extension update turns them back on, so check on every start.
 async function ensureRuleset() {
   try {
-    const { enabled } = await chrome.storage.local.get("enabled");
-    const wanted = enabled !== false;
+    const saved = await chrome.storage.local.get(["enabled", "tier", "allowlist"]);
+    const wanted = saved.enabled !== false && !(await keptBuiltInRules(saved));
     const active = await chrome.declarativeNetRequest.getEnabledRulesets();
     if (active.includes(RULESET_ID) !== wanted) {
       await setRulesetEnabled(wanted);
@@ -62,9 +62,51 @@ async function ensureRuleset() {
   }
 }
 
+// Safari has let built-in block rules win over allow rules, so an allowed site
+// must not be blocked by any rule at all. The built-in rules can't be edited, so
+// when one of their sites is allowed they are switched off, and the others are
+// added as dynamic rules instead. Returns those, or null to use the built-in ones.
+let builtInRules;
+async function keptBuiltInRules({ enabled, tier, allowlist = [] }) {
+  if (enabled === false || tier !== "pro" || !allowlist.length) return null;
+  builtInRules ??= fetch(chrome.runtime.getURL("rules.json")).then((res) => res.json());
+  let rules;
+  try {
+    rules = await builtInRules;
+  } catch (e) {
+    builtInRules = undefined;
+    throw e;
+  }
+  const allowed = allowedSites(allowlist);
+  const kept = rules.filter((rule) => {
+    const site = rule.condition.urlFilter.replace(/^\|\|/, "").split(/[\^/]/)[0];
+    return !isCovered(site, allowed);
+  });
+  return kept.length < rules.length ? kept : null;
+}
+
+const withoutWww = (d) => d.replace(/^www\./, "");
+const isCovered = (site, sites) => sites.some((d) => site === d || site.endsWith(`.${d}`));
+
+// Other addresses a service needs. Typing claude.com ends up at claude.ai.
+const ALSO_ALLOW = {
+  "claude.ai": ["claude.com", "api.anthropic.com"],
+  "claude.com": ["claude.ai", "api.anthropic.com"],
+  "chatgpt.com": ["chat.com", "chat.openai.com"],
+  "chat.com": ["chatgpt.com", "chat.openai.com"],
+  "chat.openai.com": ["chatgpt.com"],
+  "openai.com": ["chatgpt.com"],
+  "copilot.com": ["copilot.microsoft.com"],
+  "copilot.microsoft.com": ["copilot.com"],
+};
+function allowedSites(allowlist) {
+  const sites = allowlist.map(withoutWww);
+  return [...new Set(sites.flatMap((d) => [d, ...(ALSO_ALLOW[d] || [])]))];
+}
+
 chrome.runtime.onStartup.addListener(ensureRuleset);
 // Safari doesn't reliably fire onStartup or onInstalled, so also check on every load.
-const rulesetReady = ensureRuleset();
+const rulesetReady = Promise.resolve().then(ensureRuleset); // after this file has loaded
 
 // ─── Init ────────────────────────────────────────────────────────────────────
 
@@ -107,6 +149,7 @@ async function refreshAll({ blocklistMaxAge = 0 } = {}) {
 
 chrome.alarms?.onAlarm.addListener((alarm) => {
   if (alarm.name === REFRESH_ALARM) refreshAll();
+  if (alarm.name === APP_ALARM) checkApp();
 });
 chrome.runtime.onStartup.addListener(() => { refreshAll(); });
 ensureAlarm().catch((e) => console.error("[AI Blocker] alarm failed:", e));
@@ -314,7 +357,12 @@ async function adoptNativeSession() {
   }
   if (!reply || !("session" in reply)) return;
   await takeAppSession(reply.session);
-  return reply.settings || {};
+  const settings = reply.settings || {};
+  const { detectAI } = await chrome.storage.local.get("detectAI");
+  if (typeof settings.detectAI === "boolean" && settings.detectAI !== (detectAI !== false)) {
+    await setDetect(settings.detectAI);
+  }
+  return settings;
 }
 
 async function takeAppSession(shared) {
@@ -352,14 +400,11 @@ async function takeAppSession(shared) {
 let appCheckedAt = 0;
 let appChecking = null;
 function checkApp() {
-  if (appChecking || Date.now() - appCheckedAt < 3000) return appChecking;
+  if (appChecking || Date.now() - appCheckedAt < 1000) return appChecking;
   appChecking = (async () => {
     const settings = await adoptNativeSession();
     if (!settings) return;
-    const { appSettingsStamp, detectAI } = await chrome.storage.local.get(["appSettingsStamp", "detectAI"]);
-    if (typeof settings.detectAI === "boolean" && settings.detectAI !== (detectAI !== false)) {
-      await setDetect(settings.detectAI);
-    }
+    const { appSettingsStamp } = await chrome.storage.local.get("appSettingsStamp");
     if (!settings.stamp || settings.stamp === appSettingsStamp) return;
     const { tier, known } = await refreshTier();
     if (!known) return; // offline, so try again next time
@@ -375,17 +420,31 @@ function checkApp() {
   return appChecking;
 }
 
-// The app can't call the extension, so ask it when a page starts to load. Safari
-// wakes the worker for this. Only the timing is used, never the page's address.
+// The app can't call the extension, so ask it whenever something happens in
+// Safari. A page load alone isn't enough: a page that is still blocked may never
+// count as loading, which is just when a site has been allowed. The alarm is the
+// backstop. Only the timing is used, never the page's address.
+const APP_ALARM = "app";
 function watchForAppChanges() {
   if (self.location.protocol !== "safari-web-extension:") return;
-  try {
-    chrome.tabs?.onUpdated?.addListener((_id, change) => {
-      if (change?.status === "loading") checkApp();
-    });
-  } catch (e) {
-    console.error("[AI Blocker] watchForAppChanges failed:", e);
+  const check = () => { checkApp(); };
+  for (const event of [
+    chrome.tabs?.onUpdated, chrome.tabs?.onActivated, chrome.tabs?.onCreated,
+    chrome.windows?.onFocusChanged,
+    chrome.webNavigation?.onBeforeNavigate, chrome.webNavigation?.onErrorOccurred,
+  ]) {
+    try {
+      event?.addListener(check);
+    } catch (e) {
+      console.error("[AI Blocker] watchForAppChanges failed:", e);
+    }
   }
+  ensureAppAlarm().catch((e) => console.error("[AI Blocker] app alarm failed:", e));
+}
+async function ensureAppAlarm() {
+  if (!chrome.alarms) return;
+  const alarm = await chrome.alarms.get(APP_ALARM);
+  if (!alarm) await chrome.alarms.create(APP_ALARM, { periodInMinutes: 1 });
 }
 watchForAppChanges();
 
@@ -542,6 +601,8 @@ async function setDetect(detectAI) {
 
 // ─── Rules sync ──────────────────────────────────────────────────────────────
 
+const RULES_VERSION = 2;       // raise this when the rules are built differently
+const BUILT_IN_RULE_ID = 50000;
 const DETECT_RULE_ID = 100000; // well above the ids used for site rules
 const RESOURCE_TYPES = ["xmlhttprequest", "main_frame", "sub_frame"];
 
@@ -567,10 +628,19 @@ function syncDynamicRules() {
   return rulesTail;
 }
 
+// An app update can change how rules are built, so rebuild what is saved once.
+setTimeout(async () => {
+  const { rulesVersion } = await chrome.storage.local.get("rulesVersion");
+  if (rulesVersion === RULES_VERSION) return;
+  await syncDynamicRules();
+  await chrome.storage.local.set({ rulesVersion: RULES_VERSION });
+}, 0);
+
 async function applyDynamicRules() {
   const { enabled, customRules = [], allowlist = [], remoteBlocklist = [], tier, detectAI } =
     await chrome.storage.local.get(["enabled", "customRules", "allowlist", "remoteBlocklist", "tier", "detectAI"]);
 
+  const allowed = allowedSites(allowlist);
   const addRules = [];
   const add = (domain, type, priority) => addRules.push({
     id: 1000 + addRules.length,
@@ -582,9 +652,14 @@ async function applyDynamicRules() {
   if (enabled !== false && tier === "pro") {
     // One unusable entry would make the browser refuse every rule.
     const usable = (d) => /^[!-~]+$/.test(d);
-    for (const d of new Set([...customRules, ...remoteBlocklist])) if (usable(d)) add(d, "block", 1);
-    for (const d of new Set(allowlist)) if (usable(d)) add(d, "allow", 10); // beats every block
+    for (const d of new Set([...customRules, ...remoteBlocklist].map(withoutWww))) {
+      if (usable(d) && !isCovered(d, allowed)) add(d, "block", 1);
+    }
+    // Still needed to allow one part of a blocked site, such as docs.example.com.
+    for (const d of allowed) if (usable(d)) add(d, "allow", 10);
   }
+  const kept = await keptBuiltInRules({ enabled, tier, allowlist });
+  for (const rule of kept || []) addRules.push({ ...rule, id: BUILT_IN_RULE_ID + rule.id });
 
   const existing = await chrome.declarativeNetRequest.getDynamicRules();
   if (existing.length || addRules.length) await chrome.declarativeNetRequest.updateDynamicRules({
@@ -592,9 +667,11 @@ async function applyDynamicRules() {
     addRules,
   });
 
+  await ensureRuleset();
+
   // Added separately, so a browser that refuses these keeps the rules above.
   if (enabled === false || tier !== "pro" || detectAI === false) return;
-  const allowedSites = allowlist.filter(isDomain);
+  const excluded = allowed.filter(isDomain);
   await chrome.declarativeNetRequest.updateDynamicRules({
     addRules: AI_REQUEST_PATTERNS.map((urlFilter, i) => ({
       id: DETECT_RULE_ID + i,
@@ -604,7 +681,7 @@ async function applyDynamicRules() {
         urlFilter,
         resourceTypes: ["xmlhttprequest"],
         // An allowed site may also use AI that is hosted elsewhere.
-        ...(allowedSites.length ? { excludedInitiatorDomains: allowedSites } : {}),
+        ...(excluded.length ? { excludedInitiatorDomains: excluded } : {}),
       },
     })),
   });

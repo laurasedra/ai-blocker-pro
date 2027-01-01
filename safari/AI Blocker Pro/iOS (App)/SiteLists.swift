@@ -47,6 +47,7 @@ final class SiteLists: ObservableObject {
 
     // Returns true if it was saved.
     func add(_ input: String, to kind: Kind, auth: SupabaseAuth) async -> Bool {
+        errors = [:]
         guard let domain = Self.cleanDomain(input) else {
             errors[kind] = "Enter a site, like example.com"
             return false
@@ -76,8 +77,7 @@ final class SiteLists: ObservableObject {
         guard !isSaving else { return false }
         isSaving = true
         defer { isSaving = false }
-        errors[kind] = nil
-
+        errors = [:]
         let before = lists
         change(&lists)
         guard sites(kind).count <= Self.maxEntries else {
