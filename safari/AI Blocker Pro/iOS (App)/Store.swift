@@ -34,6 +34,9 @@ final class Store: ObservableObject {
     @Published var trialDays: [String: Int] = [:]
     // Whether Pro comes from an App Store subscription, which can be managed here.
     @Published var hasAppStoreSubscription: Bool = false
+    // End of the paid (or trial) period. Cancelling only stops the renewal, so Pro
+    // lasts until then. Nil for lifetime and for Pro bought on the web.
+    @Published var periodEndsOn: Date?
     @Published var isPro: Bool = false
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
@@ -147,6 +150,7 @@ final class Store: ObservableObject {
         currentAccountUUID = nil
         hasWebPro = false
         hasAppStoreSubscription = false
+        periodEndsOn = nil
         isPro = false
         errorMessage = nil
     }
@@ -154,15 +158,21 @@ final class Store: ObservableObject {
     // Someone can own lifetime and still have a subscription running, so check all.
     private func hasDevicePurchase() async -> Bool {
         var found = false
-        var subscribed = false
+        var ownsLifetime = false
+        var periodEnd: Date?
         for await entitlement in Transaction.currentEntitlements {
             guard case .verified(let transaction) = entitlement,
                   Self.displayOrder.contains(transaction.productID),
                   await verifyWithBackend(jws: entitlement.jwsRepresentation) else { continue }
             found = true
-            if transaction.productID != Self.lifetimeID { subscribed = true }
+            if transaction.productID == Self.lifetimeID {
+                ownsLifetime = true
+            } else {
+                periodEnd = transaction.expirationDate
+            }
         }
-        hasAppStoreSubscription = subscribed
+        hasAppStoreSubscription = periodEnd != nil
+        periodEndsOn = ownsLifetime ? nil : periodEnd
         return found
     }
 

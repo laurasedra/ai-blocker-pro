@@ -25,6 +25,13 @@ struct ProStatusView: View {
             if let email = auth.email {
                 Text(email).font(.footnote).foregroundStyle(.secondary)
             }
+            if let end = store.periodEndsOn {
+                Text("Your current period ends \(end.formatted(date: .abbreviated, time: .omitted)). If you cancel, you keep Pro until then.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal)
+            }
             if store.hasAppStoreSubscription {
                 Button("Change or cancel plan") { showManage = true }
                     .font(.footnote)
