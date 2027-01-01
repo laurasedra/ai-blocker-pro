@@ -127,10 +127,25 @@ function renderTags(containerId, items, type) {
 // ── Main toggle ──────────────────────────────────────────────────────────────
 document.getElementById("main-toggle").addEventListener("change", async (e) => {
   const enabled = e.target.checked;
-  const res = await msg("SET_ENABLED", { value: enabled });
+  const res = (await msg("SET_ENABLED", { value: enabled })) || (await setEnabledHere(enabled));
   // If the change didn't go through, put the switch back.
-  renderSwitch(res?.ok ? enabled : !enabled);
+  renderSwitch(res.ok ? enabled : !enabled);
 });
+
+// The switch has to work even when the background worker doesn't answer.
+async function setEnabledHere(enabled) {
+  const ids = ["ruleset_ai"];
+  try {
+    await chrome.declarativeNetRequest.updateEnabledRulesets(
+      enabled ? { enableRulesetIds: ids } : { disableRulesetIds: ids }
+    );
+    await chrome.storage.local.set({ enabled });
+    return { ok: true };
+  } catch (e) {
+    console.error("setEnabledHere failed:", e);
+    return { ok: false };
+  }
+}
 
 // ── Free trial and plan ───────────────────────────────────────────────────────
 function renderTrialNote() {
