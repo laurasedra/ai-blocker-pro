@@ -50,8 +50,8 @@ async function setRulesetEnabled(enabled) {
 // rulesets, and an extension update turns them back on, so check on every start.
 async function ensureRuleset() {
   try {
-    const { enabled } = await chrome.storage.local.get("enabled");
-    const wanted = enabled !== false;
+    const saved = await chrome.storage.local.get(["enabled", "tier", "allowlist"]);
+    const wanted = saved.enabled !== false && !(await keptBuiltInRules(saved));
     const active = await chrome.declarativeNetRequest.getEnabledRulesets();
     if (active.includes(RULESET_ID) !== wanted) {
       await setRulesetEnabled(wanted);
@@ -62,8 +62,51 @@ async function ensureRuleset() {
   }
 }
 
+// Safari has let built-in block rules win over allow rules, so an allowed site
+// must not be blocked by any rule at all. The built-in rules can't be edited, so
+// when one of their sites is allowed they are switched off, and the others are
+// added as dynamic rules instead. Returns those, or null to use the built-in ones.
+let builtInRules;
+async function keptBuiltInRules({ enabled, tier, allowlist = [] }) {
+  if (enabled === false || tier !== "pro" || !allowlist.length) return null;
+  builtInRules ??= fetch(chrome.runtime.getURL("rules.json")).then((res) => res.json());
+  let rules;
+  try {
+    rules = await builtInRules;
+  } catch (e) {
+    builtInRules = undefined;
+    throw e;
+  }
+  const allowed = allowedSites(allowlist);
+  const kept = rules.filter((rule) => {
+    const site = rule.condition.urlFilter.replace(/^\|\|/, "").split(/[\^/]/)[0];
+    return !isCovered(site, allowed);
+  });
+  return kept.length < rules.length ? kept : null;
+}
+
+const withoutWww = (d) => d.replace(/^www\./, "");
+const isCovered = (site, sites) => sites.some((d) => site === d || site.endsWith(`.${d}`));
+
+// Other addresses a service needs. Typing claude.com ends up at claude.ai.
+const ALSO_ALLOW = {
+  "claude.ai": ["claude.com", "api.anthropic.com"],
+  "claude.com": ["claude.ai", "api.anthropic.com"],
+  "chatgpt.com": ["chat.com", "chat.openai.com"],
+  "chat.com": ["chatgpt.com", "chat.openai.com"],
+  "chat.openai.com": ["chatgpt.com"],
+  "openai.com": ["chatgpt.com"],
+  "copilot.com": ["copilot.microsoft.com"],
+  "copilot.microsoft.com": ["copilot.com"],
+};
+function allowedSites(allowlist) {
+  const sites = allowlist.map(withoutWww);
+  return [...new Set(sites.flatMap((d) => [d, ...(ALSO_ALLOW[d] || [])]))];
+}
+
 chrome.runtime.onStartup.addListener(ensureRuleset);
-// ensureRuleset(); // run immediately on worker load
+// Safari doesn't reliably fire onStartup or onInstalled, so also check on every load.
+const rulesetReady = Promise.resolve().then(ensureRuleset); // after this file has loaded
 
 // ─── Init ────────────────────────────────────────────────────────────────────
 
@@ -106,6 +149,7 @@ async function refreshAll({ blocklistMaxAge = 0 } = {}) {
 
 chrome.alarms?.onAlarm.addListener((alarm) => {
   if (alarm.name === REFRESH_ALARM) refreshAll();
+  if (alarm.name === APP_ALARM) checkApp();
 });
 chrome.runtime.onStartup.addListener(() => { refreshAll(); });
 ensureAlarm().catch((e) => console.error("[AI Blocker] alarm failed:", e));
@@ -121,7 +165,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     SIGN_UP:           () => signUp(msg.email, msg.password).then(sendResponse),
     SIGN_OUT:          () => signOut().then(sendResponse),
     REFRESH_TIER:      () => refreshTier().then(sendResponse),
-    START_CHECKOUT:    () => startCheckout().then(sendResponse),
+    START_CHECKOUT:    () => startCheckout(msg.plan).then(sendResponse),
+    MANAGE_PLAN:       () => managePlan().then(sendResponse),
+    SET_DETECT:        () => requirePro(sendResponse, () => setDetect(msg.value).then(sendResponse)),
+    SEARCH_CLEANED:    () => noteFirstUse().then(() => sendResponse({ ok: true })),
+    DISMISS_REVIEW:    () => chrome.storage.local.set({ reviewDismissed: true }).then(() => sendResponse({ ok: true })),
     ADD_CUSTOM_RULE:   () => requirePro(sendResponse, () => addCustomRule(msg.domain).then(sendResponse)),
     REMOVE_CUSTOM_RULE:() => removeCustomRule(msg.domain).then(sendResponse),
     ADD_ALLOWLIST:     () => requirePro(sendResponse, () => addAllowlist(msg.domain).then(sendResponse)),
@@ -210,7 +258,9 @@ async function endSession(expected = null) {
   await locked(async () => {
     const { session } = await chrome.storage.local.get("session");
     if (expected && session?.access_token !== expected.access_token) return;
-    await chrome.storage.local.set({ session: null, tier: "free", tierData: null });
+    await chrome.storage.local.set({
+      session: null, tier: "free", tierData: null, endedToken: expected?.access_token || null,
+    });
   });
   await syncDynamicRules();
 }
@@ -297,6 +347,7 @@ function sendNative(message) {
   });
 }
 
+// Returns the app's settings, or nothing if there is no app.
 async function adoptNativeSession() {
   let reply;
   try {
@@ -305,9 +356,18 @@ async function adoptNativeSession() {
     return; // no app to ask
   }
   if (!reply || !("session" in reply)) return;
+  await takeAppSession(reply.session);
+  const settings = reply.settings || {};
+  const { detectAI } = await chrome.storage.local.get("detectAI");
+  if (typeof settings.detectAI === "boolean" && settings.detectAI !== (detectAI !== false)) {
+    await setDetect(settings.detectAI);
+  }
+  return settings;
+}
 
-  const { session: current, appSessionId } = await chrome.storage.local.get(["session", "appSessionId"]);
-  const shared = reply.session;
+async function takeAppSession(shared) {
+  const { session: current, appSessionId, endedToken } =
+    await chrome.storage.local.get(["session", "appSessionId", "endedToken"]);
 
   if (!shared?.access_token) {
     // Signed out in the app, so sign out here too.
@@ -315,10 +375,12 @@ async function adoptNativeSession() {
     await chrome.storage.local.remove("appSessionId");
     return;
   }
-  // Take each app sign-in once. Otherwise signing out here would be undone the
-  // next time the popup opens. After that, only pick up tokens the app renewed.
+  // The server already refused this one. Wait for the app to renew it.
+  if (!current && shared.access_token === endedToken) return;
+  // While signed in, take each app sign-in once, then only tokens it renewed.
+  // Signed out means we lost a session the app still has, so take it again.
   const { session_id: sharedId = shared.access_token, exp } = readToken(shared.access_token);
-  if (sharedId === appSessionId) {
+  if (current && sharedId === appSessionId) {
     if (current?.fromApp && exp > readToken(current.access_token).exp) {
       await chrome.storage.local.set({ session: { ...current, ...shared } });
     }
@@ -332,6 +394,59 @@ async function adoptNativeSession() {
   }
   await startSession({ ...shared, fromApp: true });
 }
+
+// Changes made in the app. Its edits go to the account, so a new stamp means
+// "check the account again". The stamp is only kept once that has worked.
+let appCheckedAt = 0;
+let appChecking = null;
+function checkApp() {
+  if (appChecking || Date.now() - appCheckedAt < 1000) return appChecking;
+  appChecking = (async () => {
+    const settings = await adoptNativeSession();
+    if (!settings) return;
+    const { appSettingsStamp } = await chrome.storage.local.get("appSettingsStamp");
+    if (!settings.stamp || settings.stamp === appSettingsStamp) return;
+    const { tier, known } = await refreshTier();
+    if (!known) return; // offline, so try again next time
+    if (tier === "pro") {
+      await Promise.all([syncSettings(), refreshBlocklist(BLOCKLIST_MAX_AGE)]);
+      const { settingsSyncFailed } = await chrome.storage.local.get("settingsSyncFailed");
+      if (settingsSyncFailed) return;
+    }
+    await chrome.storage.local.set({ appSettingsStamp: settings.stamp });
+  })()
+    .catch((e) => console.error("[AI Blocker] app check failed:", e))
+    .finally(() => { appChecking = null; appCheckedAt = Date.now(); });
+  return appChecking;
+}
+
+// The app can't call the extension, so ask it whenever something happens in
+// Safari. A page load alone isn't enough: a page that is still blocked may never
+// count as loading, which is just when a site has been allowed. The alarm is the
+// backstop. Only the timing is used, never the page's address.
+const APP_ALARM = "app";
+function watchForAppChanges() {
+  if (self.location.protocol !== "safari-web-extension:") return;
+  const check = () => { checkApp(); };
+  for (const event of [
+    chrome.tabs?.onUpdated, chrome.tabs?.onActivated, chrome.tabs?.onCreated,
+    chrome.windows?.onFocusChanged,
+    chrome.webNavigation?.onBeforeNavigate, chrome.webNavigation?.onErrorOccurred,
+  ]) {
+    try {
+      event?.addListener(check);
+    } catch (e) {
+      console.error("[AI Blocker] watchForAppChanges failed:", e);
+    }
+  }
+  ensureAppAlarm().catch((e) => console.error("[AI Blocker] app alarm failed:", e));
+}
+async function ensureAppAlarm() {
+  if (!chrome.alarms) return;
+  const alarm = await chrome.alarms.get(APP_ALARM);
+  if (!alarm) await chrome.alarms.create(APP_ALARM, { periodInMinutes: 1 });
+}
+watchForAppChanges();
 
 // ─── Pro status ──────────────────────────────────────────────────────────────
 
@@ -366,20 +481,20 @@ async function refreshTier() {
     await chrome.storage.local.set({ tier: res.data.tier, tierData: res.data });
   });
   await syncDynamicRules();
-  return res.data;
+  return { ...res.data, known: true };
 }
 
 async function signedOutTier() {
   await chrome.storage.local.set({ tier: "free", tierData: null });
   await syncDynamicRules();
-  return { tier: "free", signedOut: true };
+  return { tier: "free", signedOut: true, known: true };
 }
 
 // The server couldn't answer. Someone who paid keeps Pro until the end of the
 // period we last saw.
 async function lastKnownTier() {
   const { tier, tierData } = await chrome.storage.local.get(["tier", "tierData"]);
-  if (tier === "pro" && new Date(tierData?.current_period_end) > new Date()) return { tier };
+  if (tier === "pro" && (tierData?.lifetime || new Date(tierData?.current_period_end) > new Date())) return { tier };
   await chrome.storage.local.set({ tier: "free" });
   await syncDynamicRules();
   return { tier: "free" };
@@ -387,7 +502,25 @@ async function lastKnownTier() {
 
 // ─── Checkout ────────────────────────────────────────────────────────────────
 
-async function startCheckout() {
+// Stripe's own page for cancelling, changing plan or updating a card.
+async function managePlan() {
+  const token = await getAccessToken().catch(() => null);
+  if (!token) return { ok: false, error: "Not signed in" };
+  try {
+    const res = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/billing-portal`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json" },
+    });
+    const { url } = await res.json();
+    if (!url) throw new Error("no url");
+    await chrome.tabs.create({ url });
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Could not open your plan. Please try again, or email laurasedra9@gmail.com to cancel." };
+  }
+}
+
+async function startCheckout(plan = "monthly") {
   const token = await getAccessToken().catch(() => null);
   if (!token) return { ok: false, error: "Not signed in" };
 
@@ -398,13 +531,16 @@ async function startCheckout() {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
+      plan,
+      trial: true, // the server decides who still has one
       success_url: `${CONFIG.SITE_URL}/success`,
       cancel_url: `${CONFIG.SITE_URL}/#pricing`,
     }),
   });
 
-  const data = await res.json();
-  if (!res.ok || !data.url) return { ok: false, error: "Could not create checkout" };
+  const data = await res.json().catch(() => ({}));
+  if (data.error === "already_pro") return { ok: false, error: "This account already has Pro. Close and reopen this window." };
+  if (!res.ok || !data.url) return { ok: false, error: "Could not open checkout. Please try again." };
 
   // Open Stripe checkout in a new tab
   await chrome.tabs.create({ url: data.url });
@@ -427,13 +563,16 @@ async function requirePro(sendResponse, fn) {
 async function getStatus() {
   const data = await chrome.storage.local.get([
     "enabled", "customRules", "allowlist", "blockedCount", "session", "tier", "tierData",
-    "remoteBlocklist", "blocklistCheckedAt", "settingsSyncedAt", "settingsSyncFailed"
+    "remoteBlocklist", "blocklistCheckedAt", "settingsSyncedAt", "settingsSyncFailed",
+    "detectAI", "firstUsedAt", "reviewDismissed"
   ]);
   const { session, remoteBlocklist = [], ...status } = data;
   return {
     ...status,
     enabled: data.enabled !== false,
+    detectAI: data.detectAI !== false,
     loggedIn: !!session?.access_token,
+    fromApp: !!session?.fromApp,
     email: data.tierData?.email || session?.user?.email || null,
     remoteCount: remoteBlocklist.length,
   };
@@ -442,6 +581,7 @@ async function getStatus() {
 // ─── Toggle ──────────────────────────────────────────────────────────────────
 
 async function setEnabled(enabled) {
+  await rulesetReady; // or the check on load could undo this
   try {
     await setRulesetEnabled(enabled);
   } catch (e) {
@@ -453,9 +593,31 @@ async function setEnabled(enabled) {
   return { ok: true };
 }
 
+async function setDetect(detectAI) {
+  await chrome.storage.local.set({ detectAI });
+  await syncDynamicRules();
+  return { ok: true };
+}
+
 // ─── Rules sync ──────────────────────────────────────────────────────────────
 
+const RULES_VERSION = 2;       // raise this when the rules are built differently
+const BUILT_IN_RULE_ID = 50000;
+const DETECT_RULE_ID = 100000; // well above the ids used for site rules
 const RESOURCE_TYPES = ["xmlhttprequest", "main_frame", "sub_frame"];
+
+// AI detection (Pro). Addresses that AI services share, whatever site they are
+// on. The browser matches these itself, so we still never see what is visited.
+// Keep them specific: a loose pattern breaks ordinary sites.
+const AI_REQUEST_PATTERNS = [
+  "/chat/completions",         // OpenAI format, copied by most AI services
+  "/v1/completions",
+  "/v1/embeddings",
+  "/v1/images/generations",
+  "/openai/deployments/",      // Azure OpenAI
+  ":generateContent",          // Gemini and Vertex AI
+  ":streamGenerateContent",
+];
 
 // One update at a time, so two callers can't add the same rule ids.
 let rulesTail = Promise.resolve();
@@ -466,10 +628,19 @@ function syncDynamicRules() {
   return rulesTail;
 }
 
-async function applyDynamicRules() {
-  const { enabled, customRules = [], allowlist = [], remoteBlocklist = [], tier } =
-    await chrome.storage.local.get(["enabled", "customRules", "allowlist", "remoteBlocklist", "tier"]);
+// An app update can change how rules are built, so rebuild what is saved once.
+setTimeout(async () => {
+  const { rulesVersion } = await chrome.storage.local.get("rulesVersion");
+  if (rulesVersion === RULES_VERSION) return;
+  await syncDynamicRules();
+  await chrome.storage.local.set({ rulesVersion: RULES_VERSION });
+}, 0);
 
+async function applyDynamicRules() {
+  const { enabled, customRules = [], allowlist = [], remoteBlocklist = [], tier, detectAI } =
+    await chrome.storage.local.get(["enabled", "customRules", "allowlist", "remoteBlocklist", "tier", "detectAI"]);
+
+  const allowed = allowedSites(allowlist);
   const addRules = [];
   const add = (domain, type, priority) => addRules.push({
     id: 1000 + addRules.length,
@@ -481,15 +652,38 @@ async function applyDynamicRules() {
   if (enabled !== false && tier === "pro") {
     // One unusable entry would make the browser refuse every rule.
     const usable = (d) => /^[!-~]+$/.test(d);
-    for (const d of new Set([...customRules, ...remoteBlocklist])) if (usable(d)) add(d, "block", 1);
-    for (const d of new Set(allowlist)) if (usable(d)) add(d, "allow", 10); // beats every block
+    for (const d of new Set([...customRules, ...remoteBlocklist].map(withoutWww))) {
+      if (usable(d) && !isCovered(d, allowed)) add(d, "block", 1);
+    }
+    // Still needed to allow one part of a blocked site, such as docs.example.com.
+    for (const d of allowed) if (usable(d)) add(d, "allow", 10);
   }
+  const kept = await keptBuiltInRules({ enabled, tier, allowlist });
+  for (const rule of kept || []) addRules.push({ ...rule, id: BUILT_IN_RULE_ID + rule.id });
 
   const existing = await chrome.declarativeNetRequest.getDynamicRules();
-  if (!existing.length && !addRules.length) return;
-  await chrome.declarativeNetRequest.updateDynamicRules({
+  if (existing.length || addRules.length) await chrome.declarativeNetRequest.updateDynamicRules({
     removeRuleIds: existing.map((r) => r.id),
     addRules,
+  });
+
+  await ensureRuleset();
+
+  // Added separately, so a browser that refuses these keeps the rules above.
+  if (enabled === false || tier !== "pro" || detectAI === false) return;
+  const excluded = allowed.filter(isDomain);
+  await chrome.declarativeNetRequest.updateDynamicRules({
+    addRules: AI_REQUEST_PATTERNS.map((urlFilter, i) => ({
+      id: DETECT_RULE_ID + i,
+      priority: 1,
+      action: { type: "block" },
+      condition: {
+        urlFilter,
+        resourceTypes: ["xmlhttprequest"],
+        // An allowed site may also use AI that is hosted elsewhere.
+        ...(excluded.length ? { excludedInitiatorDomains: excluded } : {}),
+      },
+    })),
   });
 }
 
@@ -712,15 +906,30 @@ async function redirectGoogleAI(details) {
   if (udm === WEB_UDM) return;
 
   // Act on AI Mode (udm=50) AND on normal searches that would show an
-  // AI Overview (no udm, or any udm other than 14). Safari's declarativeNetRequest
+  // AI Overview (no udm). Leave Images, Videos, Shopping, News and the other
+  // tabs alone: those use their own udm or tbm value. Safari's declarativeNetRequest
   // queryTransform redirect (rules.json rule 21) is silently ignored, so we do the
   // udm=14 rewrite here in the worker via webNavigation instead.
+
+  const otherTab = (udm && udm !== AI_MODE_UDM) || (!udm && url.searchParams.get("tbm"));
+  if (otherTab) return;
 
   const { enabled } = await chrome.storage.local.get("enabled");
   if (enabled === false) return;
 
   url.searchParams.set("udm", WEB_UDM);
   chrome.tabs.update(details.tabId, { url: url.toString() });
+  noteFirstUse();
+}
+
+// The first time the blocker does something the user can see. The popup (Chrome)
+// and the iPhone app ask for a review after this, not before. Only the fact that
+// it happened is kept, not the search.
+async function noteFirstUse() {
+  const { firstUsedAt } = await chrome.storage.local.get("firstUsedAt");
+  if (firstUsedAt) return;
+  await chrome.storage.local.set({ firstUsedAt: Date.now() });
+  await sendNative({ type: "FIRST_USE" }).catch(() => {});
 }
 
 const AI_MODE_FILTER = { url: [{ pathPrefix: "/search" }] };
@@ -735,11 +944,22 @@ function registerWebNavigation() {
   }
   if (registerWebNavigation._done) return;
   registerWebNavigation._done = true;
-  chrome.webNavigation.onBeforeNavigate.addListener(redirectGoogleAI, AI_MODE_FILTER);
-  chrome.webNavigation.onHistoryStateUpdated.addListener(redirectGoogleAI, AI_MODE_FILTER);
+  // Never let an error escape: this runs as the file loads, so it would stop the
+  // whole worker, and with it the on/off switch and sign-in.
+  try {
+    chrome.webNavigation.onBeforeNavigate?.addListener(redirectGoogleAI, AI_MODE_FILTER);
+    // Safari has no onHistoryStateUpdated; google.js covers that case there.
+    chrome.webNavigation.onHistoryStateUpdated?.addListener(redirectGoogleAI, AI_MODE_FILTER);
+  } catch (e) {
+    console.error("[AI Blocker] webNavigation failed:", e);
+  }
   console.log("[AI Blocker] webNavigation listeners registered");
 }
+// Must run right away: when Safari wakes the sleeping worker for a search, it only
+// tells listeners that are added as the file loads. Try again shortly after, for
+// a Safari that doesn't have webNavigation ready yet.
+registerWebNavigation();
 setTimeout(registerWebNavigation, 0);
 chrome.runtime.onStartup.addListener(registerWebNavigation);
-setTimeout(() => { adoptNativeSession(); }, 0);
+setTimeout(checkApp, 0);
 chrome.runtime.onInstalled.addListener(registerWebNavigation);

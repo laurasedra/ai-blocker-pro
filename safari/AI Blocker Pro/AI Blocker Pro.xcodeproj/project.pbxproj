@@ -31,6 +31,7 @@
 		FF69354E2FEB5B0E00F2D116 /* popup in Resources */ = {isa = PBXBuildFile; fileRef = FF6935472FEB5B0E00F2D116 /* popup */; };
 		FF69354F2FEB5B0E00F2D116 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935482FEB5B0E00F2D116 /* background.js */; };
 		FF6935502FEB5B0E00F2D116 /* config.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935492FEB5B0E00F2D116 /* config.js */; };
+		A1B0C0DE0000000000000101 /* google.js in Resources */ = {isa = PBXBuildFile; fileRef = A1B0C0DE0000000000000102 /* google.js */; };
 		FF6935512FEB5B0E00F2D116 /* _metadata in Resources */ = {isa = PBXBuildFile; fileRef = FF69354A2FEB5B0E00F2D116 /* _metadata */; };
 		FF6935522FEB5B0E00F2D116 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = FF69354B2FEB5B0E00F2D116 /* icons */; };
 		FF6935532FEB5B0E00F2D116 /* rules.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354C2FEB5B0E00F2D116 /* rules.json */; };
@@ -38,6 +39,7 @@
 		FF6935552FEB5B0E00F2D116 /* popup in Resources */ = {isa = PBXBuildFile; fileRef = FF6935472FEB5B0E00F2D116 /* popup */; };
 		FF6935562FEB5B0E00F2D116 /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935482FEB5B0E00F2D116 /* background.js */; };
 		FF6935572FEB5B0E00F2D116 /* config.js in Resources */ = {isa = PBXBuildFile; fileRef = FF6935492FEB5B0E00F2D116 /* config.js */; };
+		A1B0C0DE0000000000000103 /* google.js in Resources */ = {isa = PBXBuildFile; fileRef = A1B0C0DE0000000000000102 /* google.js */; };
 		FF6935582FEB5B0E00F2D116 /* _metadata in Resources */ = {isa = PBXBuildFile; fileRef = FF69354A2FEB5B0E00F2D116 /* _metadata */; };
 		FF6935592FEB5B0E00F2D116 /* icons in Resources */ = {isa = PBXBuildFile; fileRef = FF69354B2FEB5B0E00F2D116 /* icons */; };
 		FF69355A2FEB5B0E00F2D116 /* rules.json in Resources */ = {isa = PBXBuildFile; fileRef = FF69354C2FEB5B0E00F2D116 /* rules.json */; };
@@ -47,6 +49,7 @@
 		FFF5C7E3300044E0003F0406 /* SharedSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7E1300044E0003F0406 /* SharedSession.swift */; };
 		FFF5C7E4300044E0003F0406 /* SharedSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7E1300044E0003F0406 /* SharedSession.swift */; };
 		FFF5C7E63001AC36003F0406 /* ProStatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7E53001AC36003F0406 /* ProStatusView.swift */; };
+		A1B0C7F63001AC36003F0406 /* SiteLists.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B0C7F53001AC36003F0406 /* SiteLists.swift */; };
 		FFF5C7E83001B9DE003F0406 /* SupabaseAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7E73001B9DE003F0406 /* SupabaseAuth.swift */; };
 		FFF5C7EA3001BA32003F0406 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7E93001BA32003F0406 /* HomeView.swift */; };
 		FFF5C7EC3001BA43003F0406 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFF5C7EB3001BA43003F0406 /* PaywallView.swift */; };
@@ -120,6 +123,7 @@
 		FF6935472FEB5B0E00F2D116 /* popup */ = {isa = PBXFileReference; lastKnownFileType = folder; name = popup; path = ../../../extension/popup; sourceTree = "<group>"; };
 		FF6935482FEB5B0E00F2D116 /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = ../../../extension/background.js; sourceTree = "<group>"; };
 		FF6935492FEB5B0E00F2D116 /* config.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = config.js; path = ../../../extension/config.js; sourceTree = "<group>"; };
+		A1B0C0DE0000000000000102 /* google.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = google.js; path = ../../../extension/google.js; sourceTree = "<group>"; };
 		FF69354A2FEB5B0E00F2D116 /* _metadata */ = {isa = PBXFileReference; lastKnownFileType = folder; name = _metadata; path = ../../../extension/_metadata; sourceTree = "<group>"; };
 		FF69354B2FEB5B0E00F2D116 /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = ../../../extension/icons; sourceTree = "<group>"; };
 		FF69354C2FEB5B0E00F2D116 /* rules.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = rules.json; path = ../../../extension/rules.json; sourceTree = "<group>"; };
@@ -130,6 +134,7 @@
 		FFF5C7DE300043EA003F0406 /* AI Blocker Pro Extension (macOS).entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "AI Blocker Pro Extension (macOS).entitlements"; sourceTree = "<group>"; };
 		FFF5C7E1300044E0003F0406 /* SharedSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SharedSession.swift; path = "Shared (Extension)/SharedSession.swift"; sourceTree = "<group>"; };
 		FFF5C7E53001AC36003F0406 /* ProStatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ProStatusView.swift; path = "iOS (App)/ProStatusView.swift"; sourceTree = "<group>"; };
+		A1B0C7F53001AC36003F0406 /* SiteLists.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SiteLists.swift; path = "iOS (App)/SiteLists.swift"; sourceTree = "<group>"; };
 		FFF5C7E73001B9DE003F0406 /* SupabaseAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = SupabaseAuth.swift; path = "iOS (App)/SupabaseAuth.swift"; sourceTree = "<group>"; };
 		FFF5C7E93001BA32003F0406 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = HomeView.swift; path = "iOS (App)/HomeView.swift"; sourceTree = "<group>"; };
 		FFF5C7EB3001BA43003F0406 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = PaywallView.swift; path = "iOS (App)/PaywallView.swift"; sourceTree = "<group>"; };
@@ -180,6 +185,7 @@
 				FFF5C7E93001BA32003F0406 /* HomeView.swift */,
 				FFF5C7E73001B9DE003F0406 /* SupabaseAuth.swift */,
 				FFF5C7E53001AC36003F0406 /* ProStatusView.swift */,
+				A1B0C7F53001AC36003F0406 /* SiteLists.swift */,
 				FFF5C7DA300039D6003F0406 /* Store.swift */,
 				FF5532BD2FFA167800904276 /* Products.storekit */,
 				FF6934EB2FEB5B0C00F2D116 /* Shared (App) */,
@@ -276,6 +282,7 @@
 				FF6935472FEB5B0E00F2D116 /* popup */,
 				FF6935482FEB5B0E00F2D116 /* background.js */,
 				FF6935492FEB5B0E00F2D116 /* config.js */,
+				A1B0C0DE0000000000000102 /* google.js */,
 				FF69354A2FEB5B0E00F2D116 /* _metadata */,
 				FF69354B2FEB5B0E00F2D116 /* icons */,
 				FF69354C2FEB5B0E00F2D116 /* rules.json */,
@@ -446,6 +453,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FF6935572FEB5B0E00F2D116 /* config.js in Resources */,
+				A1B0C0DE0000000000000103 /* google.js in Resources */,
 				FF69355B2FEB5B0E00F2D116 /* manifest.json in Resources */,
 				FF6935582FEB5B0E00F2D116 /* _metadata in Resources */,
 				FF6935562FEB5B0E00F2D116 /* background.js in Resources */,
@@ -460,6 +468,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FF6935502FEB5B0E00F2D116 /* config.js in Resources */,
+				A1B0C0DE0000000000000101 /* google.js in Resources */,
 				FF6935542FEB5B0E00F2D116 /* manifest.json in Resources */,
 				FF6935512FEB5B0E00F2D116 /* _metadata in Resources */,
 				FF69354F2FEB5B0E00F2D116 /* background.js in Resources */,
@@ -477,6 +486,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				FFF5C7E63001AC36003F0406 /* ProStatusView.swift in Sources */,
+				A1B0C7F63001AC36003F0406 /* SiteLists.swift in Sources */,
 				FF5532BF2FFA194400904276 /* ContentView.swift in Sources */,
 				FFF5C7EA3001BA32003F0406 /* HomeView.swift in Sources */,
 				FFF5C7DB300039D6003F0406 /* Store.swift in Sources */,
@@ -679,11 +689,11 @@
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro Extension (iOS).entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 27;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro Extension";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -691,7 +701,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -716,11 +726,11 @@
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro Extension (iOS).entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 27;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro Extension";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -728,7 +738,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -756,11 +766,11 @@
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro (iOS).entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 27;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (App)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = "";
@@ -771,7 +781,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -800,11 +810,11 @@
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro (iOS).entitlements";
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 27;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "iOS (App)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker";
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UIMainStoryboardFile = "";
@@ -815,7 +825,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.1;
+				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -842,22 +852,22 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro Extension (macOS).entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 27;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro Extension";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.14;
-				MARKETING_VERSION = 1.1;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -880,22 +890,22 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = "AI Blocker Pro Extension (macOS).entitlements";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 27;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro Extension";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 					"@executable_path/../../../../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.14;
-				MARKETING_VERSION = 1.1;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -919,7 +929,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 27;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -927,15 +937,15 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "macOS (App)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker";
 				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.14;
-				MARKETING_VERSION = 1.1;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,
@@ -961,7 +971,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 21;
+				CURRENT_PROJECT_VERSION = 27;
 				DEVELOPMENT_TEAM = GM77J26D38;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -969,15 +979,15 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "macOS (App)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker Pro";
+				INFOPLIST_KEY_CFBundleDisplayName = "AI Blocker";
 				INFOPLIST_KEY_NSMainStoryboardFile = Main;
 				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MACOSX_DEPLOYMENT_TARGET = 10.14;
-				MARKETING_VERSION = 1.1;
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 1.2;
 				OTHER_LDFLAGS = (
 					"-framework",
 					SafariServices,

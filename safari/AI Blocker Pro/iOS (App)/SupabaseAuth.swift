@@ -3,8 +3,8 @@ import SwiftUI
 import Combine
 
 final class SupabaseAuth: ObservableObject {
-    private let supabaseURL = "https://vxngjzuqvxwvnbokcpvh.supabase.co"
-    private let anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4bmdqenVxdnh3dm5ib2tjcHZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzNzUwNjksImV4cCI6MjA5Njk1MTA2OX0.uSbTFI2-YP_dnaxu5KIb6sD1R0J_LqucgbNFcvRJ7AM"
+    let supabaseURL = "https://vxngjzuqvxwvnbokcpvh.supabase.co"
+    let anonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ4bmdqenVxdnh3dm5ib2tjcHZoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzNzUwNjksImV4cCI6MjA5Njk1MTA2OX0.uSbTFI2-YP_dnaxu5KIb6sD1R0J_LqucgbNFcvRJ7AM"
 
     @Published var userId: String?
     @Published var email: String?
@@ -89,7 +89,7 @@ final class SupabaseAuth: ObservableObject {
     // shared one already, so read that first. Returns nil if the session has
     // ended (and signs out) or the server can't be reached.
     @MainActor
-    private func validAccessToken() async -> String? {
+    func validAccessToken() async -> String? {
         guard let saved = SharedSession.load() else { return nil }
         accessToken = saved.accessToken
         if let expiry = Self.expiry(of: saved.accessToken), expiry > Date().addingTimeInterval(60) {

@@ -18,6 +18,26 @@ enum SharedSession {
         static let email = "email"
     }
 
+    // Set by the extension the first time it cleans up a search. Survives sign-out.
+    static var hasBeenUsed: Bool { defaults?.bool(forKey: "hasBeenUsed") ?? false }
+    static func markUsed() { defaults?.set(true, forKey: "hasBeenUsed") }
+
+    // Settings made in the app. The extension asks for these, compares the stamp
+    // with the last one it saw, and syncs when it is different.
+    static var detectAI: Bool {
+        get { defaults?.object(forKey: "detectAI") as? Bool ?? true }
+        set { defaults?.set(newValue, forKey: "detectAI"); markSettingsChanged() }
+    }
+    static func markSettingsChanged() {
+        defaults?.set(Date().timeIntervalSince1970, forKey: "settingsStamp")
+    }
+    static func settings() -> [String: Any] {
+        var result: [String: Any] = [:]
+        if let detectAI = defaults?.object(forKey: "detectAI") as? Bool { result["detectAI"] = detectAI }
+        if let stamp = defaults?.object(forKey: "settingsStamp") as? Double { result["stamp"] = stamp }
+        return result
+    }
+
     static func save(accessToken: String, refreshToken: String?, userId: String, email: String?) {
         guard let d = defaults else { return }
         d.set(accessToken, forKey: Key.accessToken)

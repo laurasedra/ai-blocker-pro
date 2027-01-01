@@ -30,6 +30,7 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 } else {
                     responsePayload = ["session": NSNull()]
                 }
+                responsePayload["settings"] = SharedSession.settings()
             case "SAVE_SESSION":
                 let saved = SharedSession.renew(
                     previousAccessToken: dict["previousAccessToken"] as? String,
@@ -37,6 +38,9 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                     refreshToken: dict["refreshToken"] as? String
                 )
                 responsePayload = ["ok": saved]
+            case "FIRST_USE":
+                SharedSession.markUsed()
+                responsePayload = ["ok": true]
             default:
                 responsePayload = ["error": "Unknown message type: \(type)"]
             }

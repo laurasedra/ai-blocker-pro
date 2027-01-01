@@ -9,7 +9,12 @@ import { verifyAppleJws } from "./apple-jws.ts";
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const BUNDLE_ID = Deno.env.get("APPLE_BUNDLE_ID")!;
-const PRO_PRODUCT_ID = "com.laurasedra.aiblockerpro.pro.monthly";
+const LIFETIME_ID = "com.laurasedra.aiblockerpro.pro.lifetime";
+const PRODUCT_IDS = [
+  "com.laurasedra.aiblockerpro.pro.monthly",
+  "com.laurasedra.aiblockerpro.pro.yearly",
+  LIFETIME_ID,
+];
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -39,7 +44,7 @@ Deno.serve(async (req) => {
     if (decoded.bundleId !== BUNDLE_ID) {
       return json({ error: `Bundle ID mismatch: ${decoded.bundleId}` }, 400);
     }
-    if (decoded.productId !== PRO_PRODUCT_ID) {
+    if (!PRODUCT_IDS.includes(String(decoded.productId))) {
       return json({ error: `Unexpected product: ${decoded.productId}` }, 400);
     }
     const token = String(decoded.appAccountToken ?? "").toLowerCase();
@@ -51,11 +56,14 @@ Deno.serve(async (req) => {
     const now = Date.now();
     const expiresMs = Number(decoded.expiresDate ?? 0);
     const revoked = decoded.revocationDate != null;
-    const isActive = !revoked && expiresMs > now;
+    const lifetime = decoded.productId === LIFETIME_ID;  // bought once, never expires
+    const isActive = !revoked && (lifetime || expiresMs > now);
 
     // --- Write to Supabase ---
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE);
-    const update = isActive
+    const update = lifetime
+      ? { apple_lifetime: isActive, ...(isActive ? { tier: "pro", entitlement_source: "apple" } : {}) }
+      : isActive
       ? {
           tier: "pro",
           apple_original_transaction_id: String(decoded.originalTransactionId ?? ""),

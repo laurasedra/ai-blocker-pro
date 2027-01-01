@@ -26,6 +26,7 @@ async function getStatus() {
   return { enabled: enabled !== false, loggedIn: false };
 }
 
+let trialAvailable = false;
 let renderTimer;
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
@@ -46,6 +47,9 @@ function show(id, visible, display = "block") {
   document.getElementById(id).style.display = visible ? display : "none";
 }
 
+// On iPhone and iPad everything but the switch is in the app.
+const onPhone = location.protocol === "safari-web-extension:" && CSS.supports("-webkit-touch-callout", "none");
+
 function renderMain(status) {
   const { enabled, loggedIn, tier, email, customRules = [], allowlist = [] } = status;
   const isPro = loggedIn && tier === "pro";
@@ -59,12 +63,31 @@ function renderMain(status) {
   pill.className = "tier-pill " + (isPro ? "tier-pro" : "tier-free");
 
   show("tier-pill", loggedIn, "inline");
-  show("signin-btn", !loggedIn, "inline-block");
-  show("signout-btn", loggedIn, "inline");
-  show("pro-features", isPro);
-  show("upgrade-banner", loggedIn && !isPro);
+  show("signin-btn", !loggedIn && !onPhone, "inline-block");
+  show("signout-btn", loggedIn && !(onPhone && status.fromApp), "inline");
+  show("pro-features", isPro && !onPhone);
+  show("phone-note", isPro && onPhone);
+  show("upgrade-banner", loggedIn && !isPro && !onPhone);
+
+  // Safari users get their review prompt from the iPhone app instead.
+  const fromChrome = location.protocol === "chrome-extension:";
+  show("review-card", fromChrome && !!status.firstUsedAt && !status.reviewDismissed, "flex");
+
+  trialAvailable = !!status.tierData?.trial_available;
+  renderTrialNote();
+
+  const plan = status.tierData || {};
+  const webPlan = isPro && plan.source === "stripe" && !plan.lifetime;
+  show("plan-section", webPlan);
+  if (webPlan) {
+    const end = new Date(plan.current_period_end)
+      .toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+    document.getElementById("plan-line").textContent =
+      plan.subscription_status === "trialing" ? `Your free trial ends on ${end}.` : `Your plan runs until ${end}, then renews unless you cancel.`;
+  }
 
   if (isPro) {
+    document.getElementById("detect-toggle").checked = status.detectAI !== false;
     renderTags("custom-list", customRules, "custom");
     renderTags("allow-list", allowlist, "allow");
     renderFreshness(status);
@@ -108,10 +131,56 @@ function renderTags(containerId, items, type) {
 // ── Main toggle ──────────────────────────────────────────────────────────────
 document.getElementById("main-toggle").addEventListener("change", async (e) => {
   const enabled = e.target.checked;
-  const res = await msg("SET_ENABLED", { value: enabled });
+  const res = (await msg("SET_ENABLED", { value: enabled })) || (await setEnabledHere(enabled));
   // If the change didn't go through, put the switch back.
-  renderSwitch(res?.ok ? enabled : !enabled);
+  renderSwitch(res.ok ? enabled : !enabled);
 });
+
+// The switch has to work even when the background worker doesn't answer.
+async function setEnabledHere(enabled) {
+  const ids = ["ruleset_ai"];
+  try {
+    await chrome.declarativeNetRequest.updateEnabledRulesets(
+      enabled ? { enableRulesetIds: ids } : { disableRulesetIds: ids }
+    );
+    await chrome.storage.local.set({ enabled });
+    return { ok: true };
+  } catch (e) {
+    console.error("setEnabledHere failed:", e);
+    return { ok: false };
+  }
+}
+
+// ── Free trial and plan ───────────────────────────────────────────────────────
+function renderTrialNote() {
+  const input = document.querySelector('input[name="plan"]:checked');
+  const price = input.closest("label").querySelector("b").textContent;
+  const trial = trialAvailable && input.value !== "lifetime";
+  document.getElementById("trial-note").textContent = trial
+    ? `Free for 3 days, then ${price} until you cancel. Cancel before it ends and you won't be charged.`
+    : "";
+  document.getElementById("upgrade-btn").textContent = trial ? "Start 3-day free trial →" : "Upgrade to Pro →";
+}
+for (const input of document.querySelectorAll('input[name="plan"]')) {
+  input.addEventListener("change", renderTrialNote);
+}
+
+document.getElementById("manage-btn").addEventListener("click", async () => {
+  const errorEl = document.getElementById("manage-error");
+  errorEl.textContent = "";
+  const res = await msg("MANAGE_PLAN");
+  if (res && !res.ok) errorEl.textContent = res.error;
+});
+
+document.getElementById("detect-toggle").addEventListener("change", async (e) => {
+  const value = e.target.checked;
+  const res = await msg("SET_DETECT", { value });
+  if (!res?.ok) e.target.checked = !value;
+});
+
+for (const id of ["review-link", "review-close"]) {
+  document.getElementById(id).addEventListener("click", () => msg("DISMISS_REVIEW"));
+}
 
 // ── Custom rules ─────────────────────────────────────────────────────────────
 document.getElementById("add-custom-btn").addEventListener("click", async () => {
@@ -158,7 +227,12 @@ document.addEventListener("click", async (e) => {
 
 // ── Upgrade ──────────────────────────────────────────────────────────────────
 document.getElementById("upgrade-btn")?.addEventListener("click", async () => {
-  await msg("START_CHECKOUT");
+  const plan = document.querySelector('input[name="plan"]:checked').value;
+  const errorEl = document.getElementById("upgrade-error");
+  errorEl.textContent = "";
+  const res = await msg("START_CHECKOUT", { plan });
+  // No answer can just mean a slow connection, so only stop on a clear error.
+  if (res && !res.ok) { errorEl.textContent = res.error; return; }
   // After checkout opens, start polling for tier upgrade
   pollForUpgrade();
 });
