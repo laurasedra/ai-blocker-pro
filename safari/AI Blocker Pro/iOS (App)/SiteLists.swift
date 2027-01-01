@@ -61,12 +61,12 @@ final class SiteLists: ObservableObject {
         }
     }
 
-    func remove(_ domains: [String], from kind: Kind, auth: SupabaseAuth) async {
+    func remove(_ domain: String, from kind: Kind, auth: SupabaseAuth) async {
         _ = await edit(kind, auth: auth) { lists in
             if kind == .blocked {
-                lists.blocked.removeAll { domains.contains($0) }
+                lists.blocked.removeAll { $0 == domain }
             } else {
-                lists.allowed.removeAll { domains.contains($0) }
+                lists.allowed.removeAll { $0 == domain }
             }
         }
     }
